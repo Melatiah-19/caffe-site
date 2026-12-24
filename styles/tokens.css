@@ -1,0 +1,7 @@
+:root {
+  --color-bg: #f6efe3;
+  --color-ink: #2b2119;
+  --color-accent: #9b3b2a;
+  --font-body: "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --space-4: 16px;
+}

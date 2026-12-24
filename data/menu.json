@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "currency": "CNY",
+  "categories": [
+    {
+      "id": "caffe",
+      "order": 1,
+      "name": {
+        "it": "Caffè",
+        "zh": "浓缩与奶咖",
+        "en": "Espresso & Milk"
+      }
+    },
+    {
+      "id": "freddi",
+      "order": 2,
+      "name": {
+        "it": "Freddi & Cocktail",
+        "zh": "冷饮与特调",
+        "en": "Cold Drinks & Cocktails"
+      }
+    },
+    {
+      "id": "dolci",
+      "order": 3,
+      "name": {
+        "it": "Dolci",
+        "zh": "甜点与烘焙",
+        "en": "Pastries & Desserts"
+      }
+    },
+    {
+      "id": "panini",
+      "order": 4,
+      "name": {
+        "it": "Panini",
+        "zh": "小食",
+        "en": "Sandwiches"
+      }
+    },
+    {
+      "id": "grani",
+      "order": 5,
+      "name": {
+        "it": "Caffè in Grani",
+        "zh": "咖啡豆",
+        "en": "Coffee Beans"
+      }
+    },
+    {
+      "id": "asporto",
+      "order": 6,
+      "name": {
+        "it": "Da Portare",
+        "zh": "带走",
+        "en": "To Go"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "espresso",
+      "no": 1,
+      "category": "caffe",
+      "name": {
+        "it": "Espresso",
+        "zh": "浓缩",
+        "en": "Espresso"
+      },
+      "price": 18,
+      "desc": {
+        "zh": "一口下去，像把窗帘拉开。",
+        "en": "One sip, and the curtains open on the day.",
+        "it": "Un sorso e le tende si aprono sulla giornata."
+      },
+      "tags": [
+        "招牌"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 5,
+        "sweetness": 0
+      },
+      "pairing": "cornetto",
+      "image": "assets/images/menu/espresso.webp",
+      "imageAlt": {
+        "zh": "经典白瓷小杯里的浓缩，表面一层金棕色 crema，旁边一块方糖",
+        "en": "A classic white porcelain espresso cup with golden crema, a sugar cube beside it",
+        "it": "Una tazzina di porcellana bianca con crema dorata e una zolletta accanto"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "doppio",
+      "no": 2,
+      "category": "caffe",
+      "name": {
+        "it": "Doppio",
+        "zh": "双份浓缩",
+        "en": "Double Espresso"
+      },
+      "price": 22,
+      "desc": {
+        "zh": "双份的清醒，够撑到晚饭前。",
+        "en": "Double the wake-up — enough to last until dinner.",
+        "it": "Doppia sveglia, abbastanza per arrivare a cena."
+      },
+      "tags": [],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 5,
+        "sweetness": 0
+      },
+      "pairing": "biscotti",
+      "image": "assets/images/menu/doppio.webp",
+      "imageAlt": {
+        "zh": "透明小玻璃杯里的双份浓缩，旁边两颗咖啡豆",
+        "en": "A double espresso in a small clear glass, two coffee beans beside it",
+        "it": "Un doppio in un piccolo bicchiere di vetro con due chicchi di caffè"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "cappuccino",
+      "no": 3,
+      "category": "caffe",
+      "name": {
+        "it": "Cappuccino",
+        "zh": "卡布奇诺",
+        "en": "Cappuccino"
+      },
+      "price": 26,
+      "desc": {
+        "zh": "只卖到十一点：好奶泡不等人，这是店里的顽固规矩。",
+        "en": "Served until eleven: good foam waits for no one — our stubborn little rule.",
+        "it": "Solo fino alle undici: la schiuma buona non aspetta, ed è la nostra regola testarda."
+      },
+      "tags": [
+        "招牌",
+        "含奶",
+        "时段限定"
+      ],
+      "window": {
+        "from": "07:00",
+        "to": "11:00"
+      },
+      "quota": null,
+      "scale": {
+        "caffeine": 4,
+        "sweetness": 1
+      },
+      "pairing": "cornetto",
+      "image": "assets/images/menu/cappuccino.webp",
+      "imageAlt": {
+        "zh": "一杯厚奶泡卡布奇诺，杯口撒了一点可可",
+        "en": "A cappuccino with thick foam and a dusting of cocoa",
+        "it": "Un cappuccino dalla schiuma densa con una spolverata di cacao"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "macchiato",
+      "no": 4,
+      "category": "caffe",
+      "name": {
+        "it": "Caffè Macchiato",
+        "zh": "玛奇雅朵",
+        "en": "Espresso Macchiato"
+      },
+      "price": 22,
+      "desc": {
+        "zh": "浓缩咖啡身上，盖了一小朵牛奶云。",
+        "en": "A tiny cloud of milk laid over the espresso.",
+        "it": "Una piccola nuvola di latte posata sull'espresso."
+      },
+      "tags": [
+        "含奶"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 5,
+        "sweetness": 1
+      },
+      "pairing": null,
+      "image": "assets/images/menu/macchiato.webp",
+      "imageAlt": {
+        "zh": "小杯浓缩上盖着一朵白色奶泡",
+        "en": "An espresso topped with a small dollop of white milk foam",
+        "it": "Un espresso con una piccola nuvola di schiuma di latte"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "corretto",
+      "no": 5,
+      "category": "caffe",
+      "name": {
+        "it": "Caffè Corretto",
+        "zh": "修正咖啡",
+        "en": "Caffè Corretto"
+      },
+      "price": 32,
+      "desc": {
+        "zh": "加一滴格拉帕，像有人在你肩上轻轻拍了一下。",
+        "en": "A drop of grappa, like a gentle pat on the shoulder.",
+        "it": "Una goccia di grappa, come una pacca leggera sulla spalla."
+      },
+      "tags": [
+        "含酒精"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 5,
+        "sweetness": 1
+      },
+      "pairing": null,
+      "image": "assets/images/menu/corretto.webp",
+      "imageAlt": {
+        "zh": "浓缩旁一小杯格拉帕酒",
+        "en": "An espresso beside a tiny glass of grappa",
+        "it": "Un espresso accanto a un piccolo bicchiere di grappa"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "affogato",
+      "no": 6,
+      "category": "freddi",
+      "name": {
+        "it": "Affogato",
+        "zh": "阿芙佳朵",
+        "en": "Affogato"
+      },
+      "price": 32,
+      "desc": {
+        "zh": "热浓缩浇下去，香草冰淇淋当场融化。",
+        "en": "Hot espresso poured over vanilla gelato — it melts on the spot.",
+        "it": "Espresso caldo versato sul gelato alla vaniglia: si scioglie sul posto."
+      },
+      "tags": [
+        "含奶"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 3,
+        "sweetness": 4
+      },
+      "pairing": "espresso",
+      "image": "assets/images/menu/affogato.webp",
+      "imageAlt": {
+        "zh": "玻璃碗里的香草冰淇淋，被热浓缩浇透",
+        "en": "A scoop of vanilla gelato in a glass bowl drowned in hot espresso",
+        "it": "Una pallina di gelato alla vaniglia in una coppetta, annegata nell'espresso caldo"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "shakerato",
+      "no": 7,
+      "category": "freddi",
+      "name": {
+        "it": "Shakerato",
+        "zh": "手摇冰咖",
+        "en": "Shakerato"
+      },
+      "price": 30,
+      "desc": {
+        "zh": "冰块和浓缩摇出泡沫，杯壁还结着水珠。",
+        "en": "Ice and espresso shaken into foam, beads of water still on the glass.",
+        "it": "Ghiaccio ed espresso shakerati in schiuma, con le gocce ancora sul bicchiere."
+      },
+      "tags": [],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 4,
+        "sweetness": 2
+      },
+      "pairing": null,
+      "image": "assets/images/menu/shakerato.webp",
+      "imageAlt": {
+        "zh": "高脚杯里的手摇冰咖，顶部一层泡沫，杯壁有水珠",
+        "en": "A stemmed glass of foamy shakerato with condensation on the glass",
+        "it": "Uno shakerato con schiuma in calice, gocce di condensa sul vetro"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "caffe-freddo",
+      "no": 8,
+      "category": "freddi",
+      "name": {
+        "it": "Caffè Freddo",
+        "zh": "冰浓缩",
+        "en": "Iced Espresso"
+      },
+      "price": 24,
+      "desc": {
+        "zh": "罗马的夏天：冰块撞着杯壁，苦里透一点甜。",
+        "en": "A Roman summer: ice knocking the glass, a little sweetness under the bitter.",
+        "it": "Un'estate romana: il ghiaccio batte sul bicchiere, un po' di dolce sotto l'amaro."
+      },
+      "tags": [],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 4,
+        "sweetness": 2
+      },
+      "pairing": null,
+      "image": "assets/images/menu/caffe-freddo.webp",
+      "imageAlt": {
+        "zh": "加冰的冰浓缩，杯口有一小片柠檬",
+        "en": "An iced espresso with ice cubes and a small lemon twist",
+        "it": "Un caffè freddo con ghiaccio e una piccola scorza di limone"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "spritz",
+      "no": 9,
+      "category": "freddi",
+      "name": {
+        "it": "Spritz",
+        "zh": "斯普利茨",
+        "en": "Spritz"
+      },
+      "price": 38,
+      "desc": {
+        "zh": "五点半的橙色，把白天慢慢泡软。",
+        "en": "Five-thirty orange, slowly softening the day.",
+        "it": "L'arancione delle cinque e mezza che ammorbidisce la giornata."
+      },
+      "tags": [
+        "含酒精",
+        "时段限定"
+      ],
+      "window": {
+        "from": "17:00",
+        "to": "20:00"
+      },
+      "quota": null,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 3
+      },
+      "pairing": "focaccia",
+      "image": "assets/images/menu/spritz.webp",
+      "imageAlt": {
+        "zh": "大酒杯里的橙色斯普利茨，配一片橙子",
+        "en": "An orange spritz in a large wine glass with a slice of orange",
+        "it": "Uno spritz arancione in calice con una fetta d'arancia"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "cioccolata",
+      "no": 10,
+      "category": "freddi",
+      "name": {
+        "it": "Cioccolata Calda",
+        "zh": "热巧克力",
+        "en": "Hot Chocolate"
+      },
+      "price": 28,
+      "desc": {
+        "zh": "稠得能立住勺子，喝一口像披上毛毯。",
+        "en": "Thick enough to hold a spoon; one sip and you're wrapped in a blanket.",
+        "it": "Tanto densa da tenere in piedi il cucchiaino; un sorso e sei sotto una coperta."
+      },
+      "tags": [
+        "含奶",
+        "无咖啡因"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 5
+      },
+      "pairing": "biscotti",
+      "image": "assets/images/menu/cioccolata.webp",
+      "imageAlt": {
+        "zh": "一杯浓稠热巧克力，小勺立在杯中",
+        "en": "A cup of thick hot chocolate with a spoon standing in it",
+        "it": "Una tazza di cioccolata calda densa con il cucchiaino in piedi"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "cornetto",
+      "no": 11,
+      "category": "dolci",
+      "name": {
+        "it": "Cornetto",
+        "zh": "意式牛角",
+        "en": "Italian Croissant"
+      },
+      "price": 15,
+      "desc": {
+        "zh": "现烤的黄油香先到，人跟着推门进来。",
+        "en": "The smell of warm butter arrives first; then you push the door.",
+        "it": "Prima arriva il profumo del burro caldo, poi spingi la porta."
+      },
+      "tags": [
+        "招牌",
+        "含奶"
+      ],
+      "window": null,
+      "quota": 30,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 3
+      },
+      "pairing": "espresso",
+      "image": "assets/images/menu/cornetto.webp",
+      "imageAlt": {
+        "zh": "纸垫上的金黄意式牛角，旁边一小杯咖啡",
+        "en": "A golden cornetto on a paper napkin beside a small cup of coffee",
+        "it": "Un cornetto dorato su un tovagliolo accanto a una tazzina di caffè"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "cannolo",
+      "no": 12,
+      "category": "dolci",
+      "name": {
+        "it": "Cannolo Siciliano",
+        "zh": "西西里脆卷",
+        "en": "Sicilian Cannolo"
+      },
+      "price": 28,
+      "desc": {
+        "zh": "咔嚓咬开酥壳，里面是开心果或乳清奶酪。",
+        "en": "A crisp crack of the shell, then pistachio or ricotta inside.",
+        "it": "Il guscio croccante che scricchiola, dentro pistacchio o ricotta."
+      },
+      "tags": [
+        "含奶",
+        "素食"
+      ],
+      "window": null,
+      "quota": 12,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 4
+      },
+      "pairing": null,
+      "image": "assets/images/menu/cannolo.webp",
+      "imageAlt": {
+        "zh": "开心果奶油馅的西西里脆卷，咬开露出内馅",
+        "en": "A Sicilian cannolo filled with pistachio cream, broken open to show the filling",
+        "it": "Un cannolo siciliano ripieno di crema al pistacchio, aperto per mostrare il ripieno"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "tiramisu",
+      "no": 13,
+      "category": "dolci",
+      "name": {
+        "it": "Tiramisù",
+        "zh": "提拉米苏",
+        "en": "Tiramisù"
+      },
+      "price": 32,
+      "desc": {
+        "zh": "一勺挖到底：咖啡、酒香和奶油一起化开。",
+        "en": "One spoon all the way down: coffee, wine and cream melt together.",
+        "it": "Un cucchiaio fino in fondo: caffè, vino e crema si sciolgono insieme."
+      },
+      "tags": [
+        "含奶",
+        "含酒精"
+      ],
+      "window": null,
+      "quota": 15,
+      "scale": {
+        "caffeine": 2,
+        "sweetness": 4
+      },
+      "pairing": "espresso",
+      "image": "assets/images/menu/tiramisu.webp",
+      "imageAlt": {
+        "zh": "玻璃碗里的提拉米苏，一勺正挖起一口",
+        "en": "A glass bowl of tiramisù with a spoon lifting a bite",
+        "it": "Una coppetta di tiramisù con un cucchiaio che ne prende un boccone"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "biscotti",
+      "no": 14,
+      "category": "dolci",
+      "name": {
+        "it": "Biscotti di Prato",
+        "zh": "杏仁脆饼",
+        "en": "Almond Biscotti"
+      },
+      "price": 10,
+      "desc": {
+        "zh": "硬得像小石头，蘸一下 Vin Santo 就软了。",
+        "en": "Hard as little stones — one dip in Vin Santo and they soften.",
+        "it": "Duri come sassolini: un tuffo nel Vin Santo e si ammorbidiscono."
+      },
+      "tags": [
+        "素食"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 3
+      },
+      "pairing": null,
+      "image": "assets/images/menu/biscotti.webp",
+      "imageAlt": {
+        "zh": "叠放的杏仁脆饼，旁边一小杯 Vin Santo",
+        "en": "A stack of almond biscotti beside a small glass of Vin Santo",
+        "it": "Una pila di biscotti di Prato accanto a un bicchierino di Vin Santo"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "pannacotta",
+      "no": 15,
+      "category": "dolci",
+      "name": {
+        "it": "Panna Cotta",
+        "zh": "意式奶冻",
+        "en": "Panna Cotta"
+      },
+      "price": 26,
+      "desc": {
+        "zh": "端上桌还在轻轻晃，莓果酱顺着边滑下来。",
+        "en": "Still wobbling on the plate, berry sauce sliding down the side.",
+        "it": "Trema ancora nel piatto, la salsa ai frutti di bosco scivola lungo il bordo."
+      },
+      "tags": [
+        "含奶",
+        "素食"
+      ],
+      "window": null,
+      "quota": 10,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 4
+      },
+      "pairing": null,
+      "image": "assets/images/menu/pannacotta.webp",
+      "imageAlt": {
+        "zh": "意式奶冻倒扣在盘中，淋着莓果酱和新鲜莓果",
+        "en": "An unmolded panna cotta with berry sauce and fresh berries",
+        "it": "Una panna cotta sformata con salsa di frutti di bosco e bacche fresche"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "panino",
+      "no": 16,
+      "category": "panini",
+      "name": {
+        "it": "Panino del Giorno",
+        "zh": "今日三明治",
+        "en": "Panino of the Day"
+      },
+      "price": 45,
+      "desc": {
+        "zh": "每天只做一款，柜台黑板上写什么就吃什么。",
+        "en": "One only each day — whatever is on the counter blackboard.",
+        "it": "Uno solo al giorno: quello che c'è scritto sulla lavagnetta."
+      },
+      "tags": [],
+      "window": null,
+      "quota": 20,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 1
+      },
+      "pairing": "caffe-freddo",
+      "image": "assets/images/menu/panino.webp",
+      "imageAlt": {
+        "zh": "切开的圆形三明治，夹着火腿和生菜，一角露出小黑板",
+        "en": "A rustic sandwich cut in half with prosciutto and greens, a chalkboard corner behind",
+        "it": "Un panino tondo tagliato a metà con prosciutto e insalata, uno spicchio di lavagna dietro"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "focaccia",
+      "no": 17,
+      "category": "panini",
+      "name": {
+        "it": "Focaccia",
+        "zh": "佛卡夏",
+        "en": "Focaccia"
+      },
+      "price": 28,
+      "desc": {
+        "zh": "刚出炉，橄榄油亮晶晶，迷迭香扑面而来。",
+        "en": "Just out of the oven, olive oil glistening, rosemary in the air.",
+        "it": "Appena sfornata, l'olio luccica e il rosmarino arriva di colpo."
+      },
+      "tags": [
+        "素食"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 0
+      },
+      "pairing": "spritz",
+      "image": "assets/images/menu/focaccia.webp",
+      "imageAlt": {
+        "zh": "一块金黄佛卡夏，上面有迷迭香和海盐",
+        "en": "A golden slice of focaccia with rosemary and sea salt",
+        "it": "Una fetta di focaccia dorata con rosmarino e sale grosso"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "tramezzino",
+      "no": 18,
+      "category": "panini",
+      "name": {
+        "it": "Tramezzino",
+        "zh": "威尼斯三明治",
+        "en": "Venetian Tramezzino"
+      },
+      "price": 32,
+      "desc": {
+        "zh": "软面包夹火腿奶酪，切成三角，像威尼斯的下午。",
+        "en": "Soft bread with ham and cheese, cut in triangles — a Venetian afternoon.",
+        "it": "Pane morbido con prosciutto e formaggio, tagliato a triangolo: un pomeriggio veneziano."
+      },
+      "tags": [
+        "含奶"
+      ],
+      "window": null,
+      "quota": 15,
+      "scale": {
+        "caffeine": 0,
+        "sweetness": 1
+      },
+      "pairing": null,
+      "image": "assets/images/menu/tramezzino.webp",
+      "imageAlt": {
+        "zh": "三角威尼斯三明治，切面露出火腿和奶酪",
+        "en": "A triangular tramezzino showing layers of ham and cheese",
+        "it": "Un tramezzino a triangolo con gli strati di prosciutto e formaggio in vista"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "blend",
+      "no": 19,
+      "category": "grani",
+      "name": {
+        "it": "Blend della Casa 250g",
+        "zh": "自家拼配豆 250g",
+        "en": "House Blend 250g"
+      },
+      "price": 88,
+      "desc": {
+        "zh": "巴西坚果 + 危地马拉黑巧，像店里壁灯的颜色。",
+        "en": "Brazil nuts and Guatemalan dark chocolate, the colour of our wall lamp.",
+        "it": "Nocciole del Brasile e cioccolato fondente del Guatemala, come la luce delle nostre lampade."
+      },
+      "tags": [
+        "招牌"
+      ],
+      "window": null,
+      "quota": null,
+      "scale": null,
+      "pairing": null,
+      "image": "assets/images/menu/blend.webp",
+      "imageAlt": {
+        "zh": "牛皮纸咖啡豆袋，周围散落深烘咖啡豆",
+        "en": "A kraft-paper coffee bag with dark roasted beans scattered around",
+        "it": "Un sacchetto di caffè in carta kraft con chicchi tostati sparsi intorno"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "etiopia",
+      "no": 20,
+      "category": "grani",
+      "name": {
+        "it": "Etiopia Sidamo 250g",
+        "zh": "埃塞俄比亚西达摩 250g",
+        "en": "Ethiopia Sidamo 250g"
+      },
+      "price": 98,
+      "desc": {
+        "zh": "浅烘的花香与柑橘，像推开窗遇见一棵柠檬树。",
+        "en": "Light-roast florals and citrus, like opening the window onto a lemon tree.",
+        "it": "Fiori e agrumi di una tostatura chiara, come aprire la finestra su un limone."
+      },
+      "tags": [],
+      "window": null,
+      "quota": null,
+      "scale": null,
+      "pairing": null,
+      "image": "assets/images/menu/etiopia.webp",
+      "imageAlt": {
+        "zh": "浅烘咖啡豆纸袋，旁边有柑橘花与散落的浅色豆子",
+        "en": "A paper bag of light-roast coffee beans with citrus blossom and pale beans",
+        "it": "Un sacchetto di caffè in tostatura chiara con fiori d'agrumi e chicchi chiari"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "dripbag",
+      "no": 21,
+      "category": "asporto",
+      "name": {
+        "it": "Drip Bag (5 bustine)",
+        "zh": "挂耳咖啡 5 包",
+        "en": "Drip Bags (5)"
+      },
+      "price": 68,
+      "desc": {
+        "zh": "把店里的味道折成小包，塞进行李箱和抽屉。",
+        "en": "The taste of the café folded into sachets — for suitcases and desk drawers.",
+        "it": "Il sapore del bar piegato in bustine, da infilare in valigia o nel cassetto."
+      },
+      "tags": [],
+      "window": null,
+      "quota": null,
+      "scale": null,
+      "pairing": null,
+      "image": "assets/images/menu/dripbag.webp",
+      "imageAlt": {
+        "zh": "挂在杯口的挂耳咖啡，正注入热水，旁边几包挂耳",
+        "en": "A drip bag over a cup with hot water pouring, extra sachets beside",
+        "it": "Una bustina di caffè filtro sulla tazza con acqua calda che scende, altre bustine accanto"
+      },
+      "hidden": false,
+      "note": ""
+    },
+    {
+      "id": "coldbrew",
+      "no": 22,
+      "category": "asporto",
+      "name": {
+        "it": "Cold Brew in Bottiglia",
+        "zh": "外带冷萃瓶",
+        "en": "Cold Brew Bottle"
+      },
+      "price": 42,
+      "desc": {
+        "zh": "冷泡十二小时，出门顺手带一瓶，路上慢慢喝。",
+        "en": "Cold-brewed for twelve hours — grab a bottle and sip it on the way.",
+        "it": "Infuso a freddo per dodici ore: prendi una bottiglia e bevelo per strada."
+      },
+      "tags": [],
+      "window": null,
+      "quota": 10,
+      "scale": {
+        "caffeine": 4,
+        "sweetness": 1
+      },
+      "pairing": null,
+      "image": "assets/images/menu/coldbrew.webp",
+      "imageAlt": {
+        "zh": "一瓶挂着水珠的冷萃咖啡，旁边一小杯加冰",
+        "en": "A bottle of cold brew with condensation beside a small glass of ice",
+        "it": "Una bottiglia di cold brew con goccioline di condensa accanto a un bicchierino con ghiaccio"
+      },
+      "hidden": false,
+      "note": ""
+    }
+  ]
+}

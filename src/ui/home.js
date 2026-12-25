@@ -6,9 +6,11 @@ import { stateLabelKey } from '../core/rules.js';
 import { initI18n, setLang, t, getLang } from '../core/i18n.js';
 import { trackVisit } from '../core/cache.js';
 import { initAtmosphere } from '../core/atmosphere.js';
+import { initTypeface } from '../core/typeface.js';
 import { formatPrice } from '../core/price.js';
 import { loadMenu, sortedCategories, itemById, itemsIn } from '../modules/menu.js';
-import { addToTicket, qtyOf, ticketCount } from '../modules/ticket.js';
+import { addToTicket, qtyOf, ticketCount, totalCny } from '../modules/ticket.js';
+import { seats, peopleCount, waitMinutes, queue } from '../modules/now.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -36,7 +38,21 @@ const el = {
   loading: $('[data-slot="menu-loading"]'),
   error: $('[data-slot="menu-error"]'),
   cards: $('[data-slot="cards"]'),
-  ticketCount: $('[data-slot="ticket-count"]')
+  ticketCount: $('[data-slot="ticket-count"]'),
+  nowUpdated: $('[data-slot="now-updated"]'),
+  seatSummary: $('[data-slot="seat-summary"]'),
+  seats: $('[data-slot="seats"]'),
+  seatWait: $('[data-slot="seat-wait"]'),
+  queueNo: $('[data-slot="queue-no"]'),
+  queueBody: $('[data-slot="queue-body"]'),
+  mineRole: $('[data-slot="mine-role"]'),
+  mineLast: $('[data-slot="mine-last"]'),
+  stamps: $('[data-slot="stamps"]'),
+  favPanel: $('[data-slot="fav-panel"]'),
+  favList: $('[data-slot="fav-list"]'),
+  mineTicketText: $('[data-slot="mine-ticket-text"]'),
+  clearBtn: $('[data-slot="clear-btn"]'),
+  confirmBox: $('[data-slot="confirm"]')
 };
 
 const nameIn = (obj, lang) => (obj && (obj[lang] || obj.zh)) || '';
@@ -141,7 +157,10 @@ function selectCategory(id, { save = true } = {}) {
   ui.category = id;
   syncTabs();
   renderCards();
-  if (save && id !== 'all') saveLastSeen({ category: id, itemId: null });
+  if (save && id !== 'all') {
+    saveLastSeen({ category: id, itemId: null });
+    renderMine();
+  }
 }
 
 /* ---------- 品项卡片 ---------- */
@@ -209,6 +228,7 @@ function markSeen(id) {
   const item = itemById(ui.menu, id);
   if (!item) return;
   saveLastSeen({ category: item.category, itemId: item.id });
+  renderMine();
   $$('.card.is-seen', el.cards).forEach((c) => c.classList.remove('is-seen'));
   const card = el.cards.querySelector(`.card[data-id="${id}"]`);
   if (card) card.classList.add('is-seen');
@@ -266,6 +286,131 @@ function flashAdded(btn) {
   }, 1200);
 }
 
+
+/* ---------- 此刻的店（#now：虚拟座位 + 制作队列） ---------- */
+function renderNow() {
+  if (!el.seats) return;
+  const lang = getLang();
+  const now = clock.now();
+  const list = seats(now);
+  const freeCount = list.filter((s) => s.code === 'free').length;
+
+  el.nowUpdated.textContent = t('seat.updated', { time: clock.formatHM(now) }, lang);
+  el.seatSummary.textContent = t('seat.people', { n: peopleCount(now) }, lang);
+  el.seatWait.hidden = freeCount > 0;
+  if (freeCount === 0) el.seatWait.textContent = t('seat.waitTime', { min: waitMinutes(now) }, lang);
+
+  el.seats.innerHTML = list
+    .map((s) => {
+      let note = '';
+      if (s.code === 'free') note = t('seat.freeNote', null, lang);
+      else if (s.code === 'soon' && s.note) note = t('seat.soonNote', { min: s.note.min }, lang);
+      else if (s.code === 'reserved' && s.note) note = t('seat.reservedNote', { time: s.note.time }, lang);
+      return `<li class="seat" data-seat="${s.id}" data-state="${s.code}">
+        <span class="seat-no">${String(s.no).padStart(2, '0')}</span>
+        <span class="seat-state">${esc(t(`seat.${s.code}`, null, lang))}</span>
+        <span class="seat-note">${esc(note)}</span>
+      </li>`;
+    })
+    .join('');
+
+  const q = queue(now);
+  el.queueNo.textContent = q.no;
+  if (q.ahead === 0) {
+    el.queueBody.innerHTML = `<p class="queue-empty">${esc(t('queue.empty', null, lang))}</p>`;
+    return;
+  }
+  const steps = q.steps
+    .map(
+      (st) =>
+        `<li class="step${st === q.step ? ' is-current' : ''}"><span class="step-dot" aria-hidden="true"></span>${esc(
+          t(`queue.${st}`, null, lang)
+        )}</li>`
+    )
+    .join('');
+  el.queueBody.innerHTML = `<div class="queue-stats">
+      <div class="qstat">
+        <span class="qstat-label">${esc(t('queue.ahead', null, lang))}</span>
+        <strong>${q.ahead}</strong>
+        <span class="qstat-sub">${esc(t('queue.cups', { n: q.cups }, lang))}</span>
+      </div>
+      <div class="qstat">
+        <span class="qstat-label">${esc(t('queue.eta', null, lang))}</span>
+        <strong>${esc(t('queue.minutes', { n: q.eta }, lang))}</strong>
+      </div>
+      <div class="qstat">
+        <span class="qstat-label">${esc(t('queue.current', null, lang))}</span>
+        <strong>${esc(t(`queue.${q.step}`, null, lang))}</strong>
+      </div>
+    </div>
+    <ol class="steps">${steps}</ol>`;
+}
+
+/* ---------- 我的（#mine：身份 + 集章 + 收藏 + 小票入口 + 清除痕迹） ---------- */
+function renderMine() {
+  if (!el.mineRole) return;
+  const lang = getLang();
+  const visits = store.get(KEYS.visits, null);
+  const count = visits && visits.count ? visits.count : 1;
+  const roleKey = count >= 5 ? 'mine.neighbor' : count >= 2 ? 'mine.regular' : 'mine.guest';
+  el.mineRole.textContent = t(roleKey, null, lang);
+
+  const stampCount = Math.min(count, 10);
+  el.stamps.innerHTML = Array.from({ length: 10 }, (_, i) => `<span class="stamp${i < stampCount ? ' is-on' : ''}"></span>`).join(
+    ''
+  );
+  el.stamps.setAttribute('aria-label', `${t('mine.stamps', null, lang)} ${stampCount}/10`);
+
+  const last = store.get(KEYS.lastSeen, null);
+  if (last && last.category) {
+    const cat = sortedCategories(ui.menu).find((c) => c.id === last.category);
+    const label = cat ? nameIn(cat.name, lang) : t('menu.all', null, lang);
+    el.mineLast.textContent = t('greeting.lastSeen', { category: label }, lang);
+    el.mineLast.hidden = false;
+  } else {
+    el.mineLast.hidden = true;
+  }
+
+  if (!ui.menu) return;
+
+  const favs = (store.get(KEYS.favorites, []) || []).filter((id) => itemById(ui.menu, id));
+  el.favPanel.hidden = favs.length === 0;
+  if (favs.length) {
+    el.favList.innerHTML = favs
+      .map((id) => {
+        const it = itemById(ui.menu, id);
+        return `<li class="fav-chip"><span class="fav-name">${esc(nameIn(it.name, lang))}</span><span class="fav-price">${esc(
+          formatPrice(it.price, lang)
+        )}</span></li>`;
+      })
+      .join('');
+  }
+
+  const n = ticketCount();
+  el.mineTicketText.textContent =
+    n > 0 ? `${t('ticket.total', null, lang)} ${formatPrice(totalCny(ui.menu), lang)}` : t('ticket.empty', null, lang);
+}
+
+/* ---------- 清除我的痕迹（二次确认） ---------- */
+function bindClear() {
+  if (!el.clearBtn || !el.confirmBox) return;
+  el.clearBtn.addEventListener('click', () => {
+    el.confirmBox.hidden = false;
+    el.clearBtn.hidden = true;
+  });
+  el.confirmBox.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-act]');
+    if (!act) return;
+    if (act.dataset.act === 'cancel') {
+      el.confirmBox.hidden = true;
+      el.clearBtn.hidden = false;
+    } else if (act.dataset.act === 'confirm') {
+      store.clearAll();
+      location.reload();
+    }
+  });
+}
+
 function bindEvents() {
   // 语言切换
   $$('[data-set-lang]').forEach((b) =>
@@ -316,11 +461,13 @@ function bindEvents() {
       flashAdded(addBtn);
       refreshTicketChip(id);
       updateTicketBadge();
+      renderMine();
       return;
     }
     const favBtn = e.target.closest('[data-fav]');
     if (favBtn) {
       toggleFav(favBtn, favBtn.dataset.fav);
+      renderMine();
       return;
     }
     const card = e.target.closest('.card');
@@ -361,11 +508,13 @@ function bindEvents() {
     syncLangButtons();
     syncDocMeta();
     renderStatus();
+    renderNow();
     if (ui.menu) {
       renderWelcome();
       renderTabs();
       renderCards();
     }
+    renderMine();
   });
 }
 
@@ -373,12 +522,16 @@ function bindEvents() {
 async function init() {
   await initI18n();
   initAtmosphere();
+  initTypeface();
   updateTicketBadge();
   syncLangButtons();
   syncDocMeta();
   trackVisit();
   renderStatus();
+  renderNow();
+  renderMine();
   bindEvents();
+  bindClear();
 
   try {
     ui.menu = await loadMenu();
@@ -386,16 +539,21 @@ async function init() {
     renderWelcome();
     renderTabs();
     renderCards();
+    renderMine();
   } catch (err) {
     el.loading.hidden = true;
     el.error.hidden = false;
     el.error.textContent = t('error.moduleFail');
   }
 
-  // 状态条每 30 秒刷新；卡片状态每分钟刷新一次（跨时段/配额日切时自动跟上）
-  setInterval(renderStatus, 30000);
+  // 状态条与「此刻的店」每 30 秒刷新；卡片状态每分钟刷新一次（跨时段/配额日切时自动跟上）
+  setInterval(() => {
+    renderStatus();
+    renderNow();
+  }, 30000);
   setInterval(() => {
     if (ui.menu) renderCards();
+    renderMine();
   }, 60000);
 }
 

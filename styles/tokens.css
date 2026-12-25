@@ -30,11 +30,18 @@
   --c-slate-soft: #e1e9ef;
   --c-muted-soft: #ece4d7;
 
-  /* 字体：标题衬线（Cormorant Garamond 待自托管，先用系统中外文字体兜底），正文无衬线 */
+    /* 字体：标题衬线（Cormorant Garamond 待自托管，先用系统中外文字体兜底），正文无衬线。
+     两套字体末尾都挂了符号兜底字体，保证颜文字（◡‿◡ / ￣▽￣）在花体、衬线下也能正常显示。 */
   --font-serif: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun",
-    Georgia, "Times New Roman", serif;
+    Georgia, "Times New Roman", "Segoe UI Symbol", "Segoe UI Emoji", "Noto Sans Symbols 2", "MS Gothic", "Yu Gothic",
+    "Noto Color Emoji", "Apple Color Emoji", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
-    "Noto Sans SC", sans-serif;
+    "Noto Sans SC", "Segoe UI Symbol", "Segoe UI Emoji", "Noto Sans Symbols 2", "MS Gothic", "Yu Gothic",
+    "Noto Color Emoji", "Apple Color Emoji", sans-serif;
+  /* 花体字体栈：接口在 config/typography.js + styles/typography.css；想换真正花体就改这一行 */
+  --font-script: "Segoe Script", "Gabriola", "Lucida Handwriting", "KaiTi", "STKaiti", "Kaiti SC", "Songti SC",
+    "Segoe UI Symbol", "Segoe UI Emoji", "Noto Sans Symbols 2", "MS Gothic", "Yu Gothic", "Noto Color Emoji",
+    "Apple Color Emoji", cursive;
 
   /* 字号 */
   --fs-xs: 0.75rem;

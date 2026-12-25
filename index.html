@@ -9,6 +9,8 @@
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/app.css" />
     <link rel="stylesheet" href="styles/atmosphere.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+    <link rel="stylesheet" href="styles/typography.css" />
   </head>
   <body>
     <a class="skip-link" href="#menu" data-i18n="menu.title">菜单</a>
@@ -81,21 +83,88 @@
         <div class="cards" id="menu-cards" data-slot="cards" role="tabpanel" data-view-mode="grid"></div>
       </section>
 
+      <section class="now" id="now" aria-labelledby="now-title">
+        <header class="section-head">
+          <div>
+            <h2 class="section-title" id="now-title" data-i18n="seat.title">此刻的店</h2>
+            <p class="section-sub" data-i18n="seat.subtitle">店内座位与吧台</p>
+          </div>
+          <p class="section-meta" data-slot="now-updated"></p>
+        </header>
+
+        <div class="now-grid">
+          <div class="panel panel-seats">
+            <p class="seat-summary" data-slot="seat-summary"></p>
+            <ul class="seats" data-slot="seats"></ul>
+            <p class="seat-wait" data-slot="seat-wait" hidden></p>
+          </div>
+
+          <div class="panel panel-queue">
+            <header class="queue-head">
+              <h3 class="panel-title" data-i18n="queue.title">制作队列</h3>
+              <p class="queue-no">
+                <span data-i18n="queue.ticketNo">单号</span>
+                <strong data-slot="queue-no">A-000</strong>
+              </p>
+            </header>
+            <div class="queue-body" data-slot="queue-body"></div>
+            <p class="queue-note" data-i18n="queue.note">这只是一张写着玩的单，到店把单号报给吧台就好。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="mine" id="mine" aria-labelledby="mine-title">
+        <header class="section-head">
+          <div>
+            <h2 class="section-title" id="mine-title" data-i18n="mine.title">我的</h2>
+          </div>
+        </header>
+
+        <div class="mine-grid">
+          <div class="panel mine-identity">
+            <p class="panel-label" data-i18n="mine.identity">身份</p>
+            <p class="mine-role" data-slot="mine-role">新客人</p>
+            <p class="mine-last" data-slot="mine-last" hidden></p>
+            <div class="mine-stamps">
+              <p class="panel-label" data-i18n="mine.stamps">集章</p>
+              <div class="stamps" data-slot="stamps" role="img" aria-label="集章"></div>
+            </div>
+          </div>
+
+          <div class="panel mine-fav" data-slot="fav-panel" hidden>
+            <p class="panel-label" data-i18n="menu.favorite">收藏</p>
+            <ul class="fav-list" data-slot="fav-list"></ul>
+          </div>
+
+          <div class="panel mine-ticket">
+            <p class="panel-label" data-i18n="ticket.title">我的小票</p>
+            <p class="mine-ticket-text" data-slot="mine-ticket-text"></p>
+            <a class="btn btn-ghost btn-small" href="ticket.html" data-i18n="ticket.title">我的小票</a>
+          </div>
+
+          <div class="panel mine-danger">
+            <p class="panel-label" data-i18n="footer.privacy">记录只保存在你的浏览器里</p>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="clear-btn" data-i18n="mine.clear">
+              清除我的痕迹
+            </button>
+            <div class="confirm" data-slot="confirm" hidden>
+              <p class="confirm-text" data-i18n="mine.clearConfirm">清掉所有记录？清掉就回到第一次来的样子。</p>
+              <div class="confirm-actions">
+                <button class="btn btn-ghost btn-small" type="button" data-act="cancel" data-i18n="mine.cancel">再想想</button>
+                <button class="btn btn-primary btn-small" type="button" data-act="confirm" data-i18n="mine.confirm">清掉</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="teasers">
-        <article class="teaser" id="now">
-          <h2 data-i18n="seat.title">此刻的店</h2>
-          <p data-i18n="common.loading">正在打开门……</p>
-        </article>
         <article class="teaser" id="story">
           <h2 data-i18n="story.title">店主故事</h2>
           <p data-i18n="common.loading">正在打开门……</p>
         </article>
         <article class="teaser" id="visit">
           <h2 data-i18n="visit.title">到店</h2>
-          <p data-i18n="common.loading">正在打开门……</p>
-        </article>
-        <article class="teaser" id="mine">
-          <h2 data-i18n="mine.title">我的</h2>
           <p data-i18n="common.loading">正在打开门……</p>
         </article>
       </section>

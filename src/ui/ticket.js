@@ -2,6 +2,7 @@
 // 负责：渲染小票行、改数量、删除、备注（自动保存）、合计、清空；与首页共用语言与主题
 import { initI18n, setLang, t, getLang } from '../core/i18n.js';
 import { initAtmosphere } from '../core/atmosphere.js';
+import { initTypeface } from '../core/typeface.js';
 import { formatPrice } from '../core/price.js';
 import { loadMenu } from '../modules/menu.js';
 import {
@@ -136,6 +137,7 @@ function bind() {
 async function init() {
   await initI18n();
   initAtmosphere();
+  initTypeface();
   syncLangButtons();
   bind();
   try {

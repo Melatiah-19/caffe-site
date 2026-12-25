@@ -1,7 +1,74 @@
+/* ============================================================
+   styles/tokens.css — 设计变量（S4 重写）
+   意式复古：浅纸底 / 深咖字 / 陶土红主题 / 橄榄绿与琥珀辅助
+   ============================================================ */
 :root {
-  --color-bg: #f6efe3;
-  --color-ink: #2b2119;
-  --color-accent: #9b3b2a;
-  --font-body: "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --space-4: 16px;
+  color-scheme: light;
+
+  /* 纸与墨 */
+  --c-paper: #f5eee0;
+  --c-paper-deep: #eee2cd;
+  --c-surface: #fffaf1;
+  --c-surface-2: #fbf4e7;
+  --c-ink: #3d2a1e;
+  --c-ink-soft: #6e5847;
+  --c-ink-faint: #998573;
+  --c-line: #e4d4bc;
+  --c-line-strong: #cfb894;
+
+  /* 主题与状态色 */
+  --c-accent: #a8472a;
+  --c-accent-deep: #7c2f16;
+  --c-accent-soft: #f6e2d6;
+  --c-olive: #58693b;
+  --c-olive-soft: #e9edda;
+  --c-amber: #9a6412;
+  --c-amber-soft: #f8ebd0;
+  --c-brick: #8c2f24;
+  --c-brick-soft: #f7dcd7;
+  --c-slate: #3d5668;
+  --c-slate-soft: #e1e9ef;
+  --c-muted-soft: #ece4d7;
+
+  /* 字体：标题衬线（Cormorant Garamond 待自托管，先用系统中外文字体兜底），正文无衬线 */
+  --font-serif: "Cormorant Garamond", "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun",
+    Georgia, "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC",
+    "Noto Sans SC", sans-serif;
+
+  /* 字号 */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-2xl: clamp(1.65rem, 3vw, 2.25rem);
+
+  /* 间距 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 72px;
+
+  /* 圆角与阴影 */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+  --sh-sm: 0 1px 2px rgba(61, 42, 30, 0.07);
+  --sh-md: 0 14px 30px -20px rgba(61, 42, 30, 0.42);
+  --sh-lg: 0 30px 60px -32px rgba(61, 42, 30, 0.48);
+
+  /* 布局 */
+  --maxw: 1120px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --topbar-h: 64px;
+
+  /* 动效 */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.18s;
 }

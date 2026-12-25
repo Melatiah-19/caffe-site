@@ -1,16 +1,111 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>准备中</title>
-  <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/base.css">
-</head>
-<body>
-  <main class="wrap">
-    <h1>准备中</h1>
-    <p>这家店正在布置，稍后开门。</p>
-  </main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CAFFÈ · 咖啡是一段停顿，不是一场赶路。</title>
+    <meta name="description" content="咖啡是一段停顿，不是一场赶路。" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/atmosphere.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#menu" data-i18n="menu.title">菜单</a>
+
+    <header class="topbar" id="top">
+      <div class="topbar-inner">
+        <a class="brand" href="#top">CAFFÈ</a>
+        <nav class="nav">
+          <a href="#menu" data-i18n="nav.menu">菜单</a>
+          <a href="#now" data-i18n="nav.now">此刻的店</a>
+          <a href="#story" data-i18n="nav.story">故事</a>
+          <a href="#visit" data-i18n="nav.visit">到店</a>
+          <a href="#mine" data-i18n="nav.mine">我的</a>
+        </nav>
+        <a class="ticket-link" href="ticket.html" data-i18n-attr="aria-label:ticket.title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="9.5" width="16" height="9" rx="1.8" />
+            <path d="M7.5 9.5V6.5A1.5 1.5 0 0 1 9 5h6a1.5 1.5 0 0 1 1.5 1.5v3" />
+            <path d="M7.5 13h3M13.5 13h3M8.5 15.8h7" />
+          </svg>
+          <span class="ticket-count" data-slot="ticket-count" hidden>0</span>
+        </a>
+        <div class="lang" role="group" data-i18n-attr="aria-label:a11y.language">
+          <button class="lang-btn" type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          <button class="lang-btn" type="button" data-set-lang="it" aria-pressed="false">IT</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <p class="hero-status" data-slot="status-line" data-status="open">
+            <span class="dot" aria-hidden="true"></span>
+            <span data-slot="status-text">营业中</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <span data-slot="status-detail">20:00 打烊</span>
+            <span class="sep" aria-hidden="true">·</span>
+            <time data-slot="status-clock">10:00</time>
+          </p>
+          <h1 class="hero-title" id="hero-title">CAFFÈ</h1>
+          <p class="hero-tagline" data-i18n="site.tagline">咖啡是一段停顿，不是一场赶路。</p>
+          <p class="hero-greet" data-slot="greet" hidden></p>
+          <a class="btn btn-primary hero-cta" href="#menu" data-i18n="menu.title">菜单</a>
+        </div>
+      </section>
+
+      <section class="welcome" data-slot="welcome" hidden aria-live="polite">
+        <div class="welcome-inner">
+          <p class="welcome-text" data-slot="welcome-text"></p>
+          <div class="welcome-actions">
+            <button class="btn btn-ghost btn-small" type="button" data-act="continue" data-i18n="greeting.continue">继续上次</button>
+            <button class="btn btn-ghost btn-small" type="button" data-act="restart" data-i18n="greeting.restart">重新看看</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="menu" id="menu" aria-labelledby="menu-title">
+        <header class="menu-head">
+          <h2 class="menu-title" id="menu-title" data-i18n="menu.title">菜单</h2>
+          <div class="view-toggle" role="group">
+            <button class="view-btn is-active" type="button" data-view="grid" aria-pressed="true" data-i18n="menu.viewCard">卡片</button>
+            <button class="view-btn" type="button" data-view="list" aria-pressed="false" data-i18n="menu.viewList">列表</button>
+          </div>
+        </header>
+        <div class="tabs" role="tablist" data-slot="tabs" data-i18n-attr="aria-label:menu.categories"></div>
+        <p class="menu-state" data-slot="menu-loading" data-i18n="common.loading">正在打开门……</p>
+        <p class="menu-state menu-state--error" data-slot="menu-error" role="alert" hidden></p>
+        <div class="cards" id="menu-cards" data-slot="cards" role="tabpanel" data-view-mode="grid"></div>
+      </section>
+
+      <section class="teasers">
+        <article class="teaser" id="now">
+          <h2 data-i18n="seat.title">此刻的店</h2>
+          <p data-i18n="common.loading">正在打开门……</p>
+        </article>
+        <article class="teaser" id="story">
+          <h2 data-i18n="story.title">店主故事</h2>
+          <p data-i18n="common.loading">正在打开门……</p>
+        </article>
+        <article class="teaser" id="visit">
+          <h2 data-i18n="visit.title">到店</h2>
+          <p data-i18n="common.loading">正在打开门……</p>
+        </article>
+        <article class="teaser" id="mine">
+          <h2 data-i18n="mine.title">我的</h2>
+          <p data-i18n="common.loading">正在打开门……</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footer.rights">© 2026 · 仅是一间虚构的店</p>
+      <p data-i18n="footer.privacy">记录只保存在你的浏览器里</p>
+    </footer>
+
+    <script type="module" src="src/ui/home.js"></script>
+  </body>
 </html>

@@ -1,0 +1,175 @@
+{
+  "site": {
+    "tagline": "Il caffè è una pausa, non una fretta."
+  },
+  "nav": {
+    "home": "Home",
+    "menu": "Menù",
+    "now": "Adesso",
+    "story": "Storia",
+    "visit": "Dove siamo",
+    "mine": "Mio"
+  },
+  "status": {
+    "open": "Aperto",
+    "closed": "Chiuso",
+    "riposo": "In riposo",
+    "closedHint": "A domani dalle {open}",
+    "opensAt": "Apre alle {time}",
+    "closesAt": "Chiude alle {time}"
+  },
+  "period": {
+    "morning": "Buongiorno",
+    "noon": "Buon pomeriggio",
+    "dusk": "Buonasera",
+    "night": "Buonanotte"
+  },
+  "greeting": {
+    "new": "Entra pure, la porta è aperta.",
+    "returning": "Bentornato.",
+    "lastSeen": "L'ultima volta guardavi {category}.",
+    "continue": "Continua",
+    "restart": "Ricomincia"
+  },
+  "menu": {
+    "title": "Menù",
+    "all": "Tutto",
+    "signature": "Specialità",
+    "no": "N.",
+    "price": "Prezzo",
+    "soldOut": "Esaurito oggi",
+    "notYet": "Non ancora disponibile",
+    "lowStock": "Ne restano pochi",
+    "available": "Disponibile",
+    "unavailableToday": "Oggi non c'è",
+    "window": "Dalle {from} alle {to}",
+    "quotaLeft": "Ne restano {n} oggi",
+    "viewCard": "Schede",
+    "viewList": "Elenco",
+    "pairing": "Da accompagnare con",
+    "note": "Nota per me",
+    "notePlaceholder": "Meno zucchero, da provare con…",
+    "addToTicket": "Aggiungi allo scontrino",
+    "added": "Aggiunto",
+    "favorite": "Salva",
+    "favorited": "Salvato",
+    "empty": "Oggi in questa sezione non c'è niente.",
+    "categories": "Categorie"
+  },
+  "tags": {
+    "招牌": "Specialità",
+    "含奶": "Con latte",
+    "含酒精": "Con alcol",
+    "无咖啡因": "Senza caffeina",
+    "素食": "Veg",
+    "时段限定": "A orario"
+  },
+  "scale": {
+    "caffeine": "Caffeina",
+    "sweetness": "Dolcezza"
+  },
+  "seat": {
+    "title": "Adesso",
+    "subtitle": "Posti e bancone, in questo momento",
+    "updated": "Aggiornato alle {time}",
+    "free": "Libero",
+    "taken": "Occupato",
+    "soon": "Si libera presto",
+    "reserved": "Prenotato",
+    "freeNote": "Questo posto aspetta te",
+    "soonNote": "Libero tra circa {min} min",
+    "reservedNote": "Prenotato dalle {time}",
+    "waitTime": "Attesa circa {min} min",
+    "people": "Adesso nel locale ci sono {n} persone"
+  },
+  "queue": {
+    "title": "Al bancone",
+    "ticketNo": "Scontrino",
+    "ahead": "Davanti a te",
+    "cups": "{n} tazze",
+    "eta": "Pronto tra",
+    "minutes": "{n} min",
+    "current": "In preparazione",
+    "grind": "Macinatura",
+    "pull": "Estrazione",
+    "milk": "Schiuma",
+    "serve": "Al banco",
+    "empty": "Nessuna coda al bancone: tocca a te.",
+    "updated": "Aggiornato alle {time}",
+    "note": "Questo scontrino è solo per gioco: al banco di' il tuo numero."
+  },
+  "ticket": {
+    "title": "Il mio scontrino",
+    "empty": "Lo scontrino è vuoto: scegli qualcosa dal menù.",
+    "total": "Totale",
+    "clear": "Svuota",
+    "hint": "Al banco di' il tuo numero.",
+    "addOne": "Aggiungi una",
+    "subOne": "Togli una",
+    "remove": "Rimuovi",
+    "lastNote": "Ultima nota: {note}"
+  },
+  "event": {
+    "title": "Cosa succede",
+    "new": "Novità",
+    "signup": "Iscriviti",
+    "signupNote": "Iscriviti al banco o mandaci un messaggio",
+    "none": "Nessun evento in vista."
+  },
+  "story": {
+    "title": "La nostra storia",
+    "characters": "Le persone del locale",
+    "quote": "Dice un cliente abituale"
+  },
+  "visit": {
+    "title": "Dove siamo",
+    "address": "Indirizzo",
+    "hours": "Orari",
+    "map": "Apri in mappe",
+    "copyAddress": "Copia indirizzo",
+    "phone": "Telefono",
+    "closed": "Chiuso oggi",
+    "riposo": "Riposo 15:00–16:30"
+  },
+  "mine": {
+    "title": "Mio",
+    "identity": "Sei",
+    "guest": "Nuovo cliente",
+    "regular": "Cliente abituale",
+    "neighbor": "Del quartiere",
+    "stamps": "Timbri",
+    "clear": "Cancella le mie tracce",
+    "clearConfirm": "Cancellare tutto? Tornerai alla prima visita.",
+    "cancel": "Lasciamo stare",
+    "confirm": "Cancella"
+  },
+  "common": {
+    "close": "Chiudi",
+    "back": "Indietro",
+    "retry": "Riprova",
+    "loading": "Sto aprendo la porta…",
+    "more": "Scopri di più"
+  },
+  "error": {
+    "offlineTitle": "Rete assente, il bar è aperto lo stesso",
+    "offlineBody": "Ecco il menù che hai visto l'ultima volta. Indirizzo e orari valgono ancora.",
+    "busyTitle": "C'è molta gente adesso",
+    "busyBody": "Tocca a te tra circa {sec} secondi.",
+    "busyAction": "Guarda il menù",
+    "notFoundTitle": "Dietro questa porta non c'è niente",
+    "notFoundBody": "Torniamo all'ingresso.",
+    "moduleFail": "Qui è tutto avvolto dal vapore",
+    "submitFail": "Il modulo non è arrivato al banco. Riprova.",
+    "submitFailBody": "Quello che hai scritto è ancora qui."
+  },
+  "a11y": {
+    "language": "Cambia lingua",
+    "currency": "Valuta",
+    "openMenu": "Apri il menù",
+    "itemImage": "Illustrazione: {name}"
+  },
+  "footer": {
+    "rights": "© 2026 · Solo un bar immaginario",
+    "privacy": "Tutto è salvato solo nel tuo browser"
+  }
+}

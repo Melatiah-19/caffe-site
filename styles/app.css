@@ -1,0 +1,765 @@
+/* ============================================================
+   styles/app.css — 首页（S4）：顶部栏 / hero / 欢迎回来条 / 菜单
+   ============================================================ */
+
+/* ---------- 顶部栏 ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(245, 238, 224, 0.88);
+  backdrop-filter: saturate(1.15) blur(10px);
+  -webkit-backdrop-filter: saturate(1.15) blur(10px);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.topbar-inner {
+  max-width: var(--maxw);
+  min-height: var(--topbar-h);
+  margin: 0 auto;
+  padding: 10px var(--gutter);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--c-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+  transform: translateY(-2px);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.nav a {
+  padding: 8px 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.nav a:hover {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-deep);
+}
+
+.lang {
+  margin-left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+}
+
+.lang-btn {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.03em;
+  color: var(--c-ink-soft);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.lang-btn:hover {
+  color: var(--c-ink);
+}
+
+.lang-btn[aria-pressed="true"] {
+  background: var(--c-ink);
+  color: #fbf3e6;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  padding: clamp(36px, 7vw, 76px) var(--gutter) clamp(28px, 5vw, 56px);
+  text-align: center;
+}
+
+.hero-inner {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 16px;
+  margin-bottom: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  box-shadow: var(--sh-sm);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+
+.hero-status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-olive);
+  box-shadow: 0 0 0 3px var(--c-olive-soft);
+}
+
+.hero-status[data-status="riposo"] .dot {
+  background: var(--c-amber);
+  box-shadow: 0 0 0 3px var(--c-amber-soft);
+}
+
+.hero-status[data-status="closed"] .dot {
+  background: var(--c-brick);
+  box-shadow: 0 0 0 3px var(--c-brick-soft);
+}
+
+.hero-status .sep {
+  color: var(--c-ink-faint);
+}
+
+.hero-status time {
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink-faint);
+}
+
+.hero-title {
+  font-size: clamp(52px, 12vw, 104px);
+  line-height: 0.95;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
+  color: var(--c-ink);
+}
+
+.hero-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin: 22px auto 0;
+  border-radius: 2px;
+  background: var(--c-accent);
+}
+
+.hero-tagline {
+  margin: 22px auto 0;
+  max-width: 34em;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  letter-spacing: 0.03em;
+  color: var(--c-ink-soft);
+}
+
+.hero-greet {
+  margin-top: 14px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.hero-cta {
+  margin-top: 26px;
+}
+
+/* ---------- 欢迎回来条 ---------- */
+.welcome {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.welcome-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 14px 18px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-left: 4px solid var(--c-accent);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-sm);
+}
+
+.welcome-text {
+  font-size: var(--fs-base);
+  color: var(--c-ink);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ---------- 菜单 ---------- */
+.menu {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(32px, 5vw, 56px) var(--gutter) 16px;
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.menu-title {
+  font-size: var(--fs-2xl);
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+}
+
+.view-btn {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.view-btn:hover {
+  color: var(--c-ink);
+}
+
+.view-btn.is-active {
+  background: var(--c-ink);
+  color: #fbf3e6;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-line-strong) transparent;
+}
+
+.tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tabs::-webkit-scrollbar-thumb {
+  background: var(--c-line-strong);
+  border-radius: 3px;
+}
+
+.tab {
+  flex: 0 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.tab:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent-deep);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: #fbf3e6;
+}
+
+.menu-state {
+  padding: 26px 0;
+  text-align: center;
+  font-size: var(--fs-base);
+  color: var(--c-ink-soft);
+}
+
+.menu-state--error {
+  color: var(--c-brick);
+}
+
+/* ---------- 卡片 ---------- */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  gap: 18px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* 底纹（光影/雪花）来自 styles/atmosphere.css，卡片模式与列表模式共用同一套变量 */
+  background-color: var(--atmo-list-base, var(--c-surface));
+  background-image: var(--atmo-list-bg, none);
+  background-size: var(--atmo-list-size, 100% 100%);
+  background-repeat: var(--atmo-list-repeat, no-repeat);
+  background-position: center;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  cursor: pointer;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sh-md);
+  border-color: var(--c-line-strong);
+}
+
+.card:focus-visible {
+  outline-offset: 2px;
+}
+
+.card.is-seen {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 1px var(--c-accent), var(--sh-md);
+}
+
+.card-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--c-paper-deep);
+}
+
+.card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s var(--ease);
+}
+
+.card:hover .card-art img {
+  transform: scale(1.03);
+}
+
+.card[data-state="soldOut"] .card-art img,
+.card[data-state="unavailableToday"] .card-art img {
+  filter: grayscale(0.55) opacity(0.72);
+}
+
+.state-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: var(--c-olive-soft);
+  color: var(--c-olive);
+  box-shadow: var(--sh-sm);
+}
+
+.card[data-state="lowStock"] .state-badge {
+  background: var(--c-amber-soft);
+  color: var(--c-amber);
+}
+
+.card[data-state="soldOut"] .state-badge {
+  background: var(--c-brick-soft);
+  color: var(--c-brick);
+}
+
+.card[data-state="notYet"] .state-badge {
+  background: var(--c-slate-soft);
+  color: var(--c-slate);
+}
+
+.card[data-state="unavailableToday"] .state-badge {
+  background: var(--c-muted-soft);
+  color: var(--c-ink-soft);
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-no {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.14em;
+  color: var(--c-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-ink-faint);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.fav-btn:hover {
+  color: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+.fav-btn[aria-pressed="true"] {
+  color: var(--c-accent);
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+}
+
+.fav-btn[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.card-name {
+  font-size: 1.3rem;
+  line-height: 1.25;
+  color: var(--c-ink);
+}
+
+.card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  color: var(--c-ink-soft);
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.price {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--c-accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.window {
+  padding: 2px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 2px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-2);
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+}
+
+.quota,
+.pair {
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+}
+
+.card[data-state="lowStock"] .quota {
+  color: var(--c-amber);
+  font-weight: 600;
+}
+
+/* ---------- 列表模式 ---------- */
+/* 横排列表：整行铺一层「光影」底纹，具体图案由 styles/atmosphere.css 的 --atmo-list-bg 决定（可随季节/节日切换） */
+.cards[data-view-mode="list"] {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.cards[data-view-mode="list"] .card {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  background-color: var(--atmo-list-base, var(--c-surface));
+  background-image: var(--atmo-list-bg, none);
+  background-size: var(--atmo-list-size, 100% 100%);
+  background-repeat: var(--atmo-list-repeat, no-repeat);
+  background-position: center;
+}
+
+.cards[data-view-mode="list"] .card-art {
+  align-self: start;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  border-bottom-right-radius: var(--r-md);
+}
+
+.cards[data-view-mode="list"] .card-body {
+  padding: 12px 16px;
+}
+
+/* ---------- 占座分区（S5 / S6 补齐） ---------- */
+.teasers {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 24px var(--gutter) 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.teaser {
+  padding: 18px 20px;
+  background: var(--c-surface-2);
+  border: 1px dashed var(--c-line-strong);
+  border-radius: var(--r-md);
+  scroll-margin-top: calc(var(--topbar-h) + 16px);
+}
+
+.teaser h2 {
+  font-size: 1.15rem;
+}
+
+.teaser p {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-faint);
+}
+
+/* ---------- 页脚 ---------- */
+.footer {
+  display: grid;
+  gap: 4px;
+  padding: 24px var(--gutter) 40px;
+  border-top: 1px solid var(--c-line);
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-faint);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 720px) {
+  .topbar-inner {
+    gap: 4px 12px;
+    padding: 8px var(--gutter);
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav a {
+    padding: 7px 10px;
+  }
+  .lang {
+    margin-left: 8px;
+  }
+}
+
+@media (max-width: 620px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .card {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    background-color: var(--atmo-list-base, var(--c-surface));
+    background-image: var(--atmo-list-bg, none);
+    background-size: var(--atmo-list-size, 100% 100%);
+    background-repeat: var(--atmo-list-repeat, no-repeat);
+    background-position: center;
+  }
+  .card-art {
+    align-self: start;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    border-bottom-right-radius: var(--r-md);
+  }
+  .card-body {
+    padding: 12px 14px;
+  }
+  .card-desc {
+    -webkit-line-clamp: 2;
+  }
+  .cards[data-view-mode="list"] .card {
+    grid-template-columns: 104px 1fr;
+  }
+}
+
+/* ---------- 顶栏收银台入口（图标 + 角标） ---------- */
+.ticket-link {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-ink-soft);
+  text-decoration: none;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.ticket-link:hover {
+  color: var(--c-accent-deep);
+  border-color: var(--c-accent);
+}
+
+.ticket-link.is-active {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: #fbf3e6;
+}
+
+.ticket-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-pill);
+  background: var(--c-accent);
+  color: #fff8ef;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--c-paper);
+}
+
+/* ---------- 卡片上的「加入小票」按钮 ---------- */
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid var(--c-accent);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-accent-deep);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.add-btn:hover {
+  background: var(--c-accent);
+  color: #fff8ef;
+}
+
+.add-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.add-btn.is-added {
+  background: var(--c-olive);
+  border-color: var(--c-olive);
+  color: #f7f8ee;
+}
+
+.ticket-qty {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--c-accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 时段限定标签（原 window 徽标，放进标签行后卡片底部对齐更整齐） ---------- */
+.tag-window {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+  color: var(--c-accent-deep);
+}

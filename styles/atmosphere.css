@@ -1,0 +1,68 @@
+/* ============================================================
+   styles/atmosphere.css — 列表底纹（光影）主题
+   · 接口：<html data-atmosphere="id">（由 src/core/atmosphere.js 写入）
+   · 每个主题只改两件事：光（暖/粉/金/冷）与影（褐/绿/红/蓝）
+   · 新增季节 / 节日：复制一段 :root[data-atmosphere="xxx"]，
+     换 id 与颜色，再到 config/atmosphere.js 里加同名条目和 range
+   ============================================================ */
+
+/* 默认（素日）：左上斜进来的暖光 + 右上 / 右下 / 左下的柔和暗部 */
+:root {
+  --atmo-list-base: var(--c-surface);
+  --atmo-list-bg:
+    radial-gradient(58% 160% at 6% -30%, rgba(255, 233, 188, 0.64), rgba(255, 233, 188, 0) 62%),
+    radial-gradient(46% 130% at 86% -30%, rgba(93, 62, 30, 0.11), rgba(93, 62, 30, 0) 70%),
+    radial-gradient(60% 130% at 100% 130%, rgba(93, 62, 30, 0.1), rgba(93, 62, 30, 0) 68%),
+    radial-gradient(50% 120% at 0% 130%, rgba(93, 62, 30, 0.07), rgba(93, 62, 30, 0) 70%);
+  --atmo-list-size: 100% 100%;
+  --atmo-list-repeat: no-repeat;
+}
+
+/* 春：粉色柔光 + 暖棕淡影 */
+:root[data-atmosphere="spring"] {
+  --atmo-list-bg:
+    radial-gradient(58% 160% at 8% -30%, rgba(255, 226, 222, 0.66), rgba(255, 226, 222, 0) 62%),
+    radial-gradient(50% 140% at 82% -20%, rgba(255, 240, 214, 0.55), rgba(255, 240, 214, 0) 68%),
+    radial-gradient(52% 130% at 96% 125%, rgba(127, 89, 74, 0.1), rgba(127, 89, 74, 0) 70%),
+    radial-gradient(44% 110% at 6% 120%, rgba(196, 122, 130, 0.09), rgba(196, 122, 130, 0) 70%);
+}
+
+/* 夏：金色直射光 + 橄榄绿影 */
+:root[data-atmosphere="summer"] {
+  --atmo-list-bg:
+    radial-gradient(60% 170% at 10% -30%, rgba(255, 224, 150, 0.68), rgba(255, 224, 150, 0) 64%),
+    radial-gradient(44% 120% at 70% -20%, rgba(255, 240, 185, 0.5), rgba(255, 240, 185, 0) 68%),
+    radial-gradient(56% 140% at 100% 120%, rgba(56, 92, 60, 0.12), rgba(56, 92, 60, 0) 68%),
+    radial-gradient(40% 110% at 0% 120%, rgba(56, 92, 60, 0.09), rgba(56, 92, 60, 0) 70%);
+}
+
+/* 秋：琥珀暖光 + 深褐影 */
+:root[data-atmosphere="autumn"] {
+  --atmo-list-bg:
+    radial-gradient(60% 170% at 12% -30%, rgba(255, 214, 152, 0.7), rgba(255, 214, 152, 0) 64%),
+    radial-gradient(46% 130% at 78% -20%, rgba(255, 228, 170, 0.5), rgba(255, 228, 170, 0) 68%),
+    radial-gradient(58% 140% at 100% 125%, rgba(122, 68, 22, 0.14), rgba(122, 68, 22, 0) 68%),
+    radial-gradient(46% 120% at 2% 120%, rgba(122, 68, 22, 0.1), rgba(122, 68, 22, 0) 70%);
+}
+
+/* 冬 · 雪花：清冷天光 + 蓝灰柔影 + 两层不规则雪花（大层 520px 带景深虚化，小层 320px 细碎雪点） */
+:root[data-atmosphere="snow"] {
+  --atmo-list-bg:
+    radial-gradient(60% 170% at 8% -30%, rgba(235, 243, 255, 0.78), rgba(235, 243, 255, 0) 64%),
+    radial-gradient(46% 130% at 84% -20%, rgba(255, 250, 240, 0.5), rgba(255, 250, 240, 0) 68%),
+    radial-gradient(58% 140% at 100% 125%, rgba(62, 86, 122, 0.13), rgba(62, 86, 122, 0) 68%),
+    radial-gradient(46% 120% at 2% 120%, rgba(62, 86, 122, 0.09), rgba(62, 86, 122, 0) 70%),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27520%27%20height%3D%27520%27%20viewBox%3D%270%200%20520%20520%27%3E%3Cdefs%3E%3Cg%20id%3D%27f%27%20fill%3D%27none%27%20stroke%3D%27%236f8fb5%27%20stroke-width%3D%271.35%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.6v18.8M3.9%207.3l16.2%209.4M3.9%2016.7l16.2-9.4%27%2F%3E%3Cpath%20d%3D%27M12%206.4l-2%202M12%206.4l2%202M12%2017.6l-2-2M12%2017.6l2-2M5.4%208.7l2.7.8M5.4%208.7l.8-2.7M18.6%2015.3l-2.7-.8M18.6%2015.3l-.8%202.7M5.4%2015.3l2.7-.8M5.4%2015.3l.8%202.7M18.6%208.7l-2.7.8M18.6%208.7l-.8-2.7%27%2F%3E%3C%2Fg%3E%3Cfilter%20id%3D%27b1%27%20x%3D%27-60%25%27%20y%3D%27-60%25%27%20width%3D%27220%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%271.6%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27b2%27%20x%3D%27-60%25%27%20y%3D%27-60%25%27%20width%3D%27220%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%272.6%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28282.4%20418.6%29%20rotate%28168%29%20scale%281.75%29%27%20opacity%3D%270.32%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28143.1%20264.4%29%20rotate%28227%29%20scale%281.89%29%27%20opacity%3D%270.38%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28184.8%20103.4%29%20rotate%28291%29%20scale%281.39%29%27%20opacity%3D%270.36%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28445.1%20438.4%29%20rotate%28235%29%20scale%281.34%29%27%20opacity%3D%270.34%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%2875.2%20270.8%29%20rotate%2821%29%20scale%281.46%29%27%20opacity%3D%270.26%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28267.2%20313.2%29%20rotate%28180%29%20scale%281.54%29%27%20opacity%3D%270.35%27%20filter%3D%27url%28%23b1%29%27%2F%3E%3Cg%20fill%3D%27%236f8fb5%27%3E%3Ccircle%20cx%3D%27167.7%27%20cy%3D%27467.0%27%20r%3D%271.3%27%20opacity%3D%270.36%27%2F%3E%3Ccircle%20cx%3D%27346.4%27%20cy%3D%27183.2%27%20r%3D%271.7%27%20opacity%3D%270.24%27%2F%3E%3Ccircle%20cx%3D%2781.2%27%20cy%3D%27370.8%27%20r%3D%271.2%27%20opacity%3D%270.26%27%2F%3E%3Ccircle%20cx%3D%27212.8%27%20cy%3D%27450.5%27%20r%3D%271.7%27%20opacity%3D%270.34%27%2F%3E%3Ccircle%20cx%3D%27139.2%27%20cy%3D%27430.7%27%20r%3D%270.9%27%20opacity%3D%270.28%27%2F%3E%3Ccircle%20cx%3D%27217.3%27%20cy%3D%2782.4%27%20r%3D%271.8%27%20opacity%3D%270.30%27%2F%3E%3Ccircle%20cx%3D%27164.2%27%20cy%3D%2788.3%27%20r%3D%271.6%27%20opacity%3D%270.25%27%2F%3E%3Ccircle%20cx%3D%27367.3%27%20cy%3D%27101.1%27%20r%3D%271.8%27%20opacity%3D%270.24%27%2F%3E%3Ccircle%20cx%3D%2776.9%27%20cy%3D%27383.6%27%20r%3D%271.0%27%20opacity%3D%270.23%27%2F%3E%3Ccircle%20cx%3D%27238.1%27%20cy%3D%27131.3%27%20r%3D%271.4%27%20opacity%3D%270.32%27%2F%3E%3Ccircle%20cx%3D%27319.8%27%20cy%3D%27100.5%27%20r%3D%271.0%27%20opacity%3D%270.27%27%2F%3E%3Ccircle%20cx%3D%27164.2%27%20cy%3D%27455.9%27%20r%3D%271.1%27%20opacity%3D%270.33%27%2F%3E%3Ccircle%20cx%3D%27420.1%27%20cy%3D%27139.7%27%20r%3D%271.2%27%20opacity%3D%270.26%27%2F%3E%3Ccircle%20cx%3D%27319.0%27%20cy%3D%2793.7%27%20r%3D%271.7%27%20opacity%3D%270.36%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27320%27%20height%3D%27320%27%20viewBox%3D%270%200%20320%20320%27%3E%3Cdefs%3E%3Cg%20id%3D%27f%27%20fill%3D%27none%27%20stroke%3D%27%236f8fb5%27%20stroke-width%3D%271.35%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%202.6v18.8M3.9%207.3l16.2%209.4M3.9%2016.7l16.2-9.4%27%2F%3E%3Cpath%20d%3D%27M12%206.4l-2%202M12%206.4l2%202M12%2017.6l-2-2M12%2017.6l2-2M5.4%208.7l2.7.8M5.4%208.7l.8-2.7M18.6%2015.3l-2.7-.8M18.6%2015.3l-.8%202.7M5.4%2015.3l2.7-.8M5.4%2015.3l.8%202.7M18.6%208.7l-2.7.8M18.6%208.7l-.8-2.7%27%2F%3E%3C%2Fg%3E%3Cfilter%20id%3D%27b1%27%20x%3D%27-60%25%27%20y%3D%27-60%25%27%20width%3D%27220%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%271.6%27%2F%3E%3C%2Ffilter%3E%3Cfilter%20id%3D%27b2%27%20x%3D%27-60%25%27%20y%3D%27-60%25%27%20width%3D%27220%25%27%20height%3D%27220%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%272.6%27%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28121.4%20246.4%29%20rotate%28104%29%20scale%280.57%29%27%20opacity%3D%270.33%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28138.7%20279.4%29%20rotate%2837%29%20scale%280.50%29%27%20opacity%3D%270.32%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28116.8%20187.3%29%20rotate%28151%29%20scale%280.46%29%27%20opacity%3D%270.36%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%2877.2%20143.4%29%20rotate%28147%29%20scale%280.53%29%27%20opacity%3D%270.37%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%2884.0%20203.5%29%20rotate%28107%29%20scale%280.57%29%27%20opacity%3D%270.33%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28164.0%20223.9%29%20rotate%28272%29%20scale%280.45%29%27%20opacity%3D%270.34%27%2F%3E%3Cuse%20href%3D%27%23f%27%20transform%3D%27translate%28229.2%2060.0%29%20rotate%28338%29%20scale%280.60%29%27%20opacity%3D%270.31%27%2F%3E%3Cg%20fill%3D%27%236f8fb5%27%3E%3Ccircle%20cx%3D%2767.6%27%20cy%3D%27117.9%27%20r%3D%270.8%27%20opacity%3D%270.21%27%2F%3E%3Ccircle%20cx%3D%27137.6%27%20cy%3D%27201.0%27%20r%3D%271.0%27%20opacity%3D%270.27%27%2F%3E%3Ccircle%20cx%3D%27202.1%27%20cy%3D%27112.7%27%20r%3D%271.4%27%20opacity%3D%270.34%27%2F%3E%3Ccircle%20cx%3D%27283.4%27%20cy%3D%27221.9%27%20r%3D%271.2%27%20opacity%3D%270.35%27%2F%3E%3Ccircle%20cx%3D%27101.5%27%20cy%3D%27284.7%27%20r%3D%270.8%27%20opacity%3D%270.20%27%2F%3E%3Ccircle%20cx%3D%27268.3%27%20cy%3D%2763.9%27%20r%3D%271.3%27%20opacity%3D%270.22%27%2F%3E%3Ccircle%20cx%3D%27281.4%27%20cy%3D%27257.6%27%20r%3D%271.3%27%20opacity%3D%270.32%27%2F%3E%3Ccircle%20cx%3D%27109.3%27%20cy%3D%2730.0%27%20r%3D%271.2%27%20opacity%3D%270.30%27%2F%3E%3Ccircle%20cx%3D%27278.5%27%20cy%3D%27163.9%27%20r%3D%271.3%27%20opacity%3D%270.20%27%2F%3E%3Ccircle%20cx%3D%27146.6%27%20cy%3D%2788.9%27%20r%3D%270.8%27%20opacity%3D%270.20%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --atmo-list-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 520px 520px, 320px 320px;
+  --atmo-list-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
+}
+
+/* 圣诞：暖烛光 + 一点点红绿暗影 */
+:root[data-atmosphere="christmas"] {
+  --atmo-list-bg:
+    radial-gradient(56% 160% at 8% -30%, rgba(255, 226, 185, 0.68), rgba(255, 226, 185, 0) 62%),
+    radial-gradient(46% 130% at 86% -20%, rgba(140, 40, 34, 0.11), rgba(140, 40, 34, 0) 70%),
+    radial-gradient(56% 140% at 100% 125%, rgba(52, 84, 52, 0.13), rgba(52, 84, 52, 0) 68%),
+    radial-gradient(44% 120% at 2% 120%, rgba(140, 40, 34, 0.08), rgba(140, 40, 34, 0) 70%);
+}

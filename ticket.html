@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>我的小票 · CAFFÈ</title>
+    <meta name="description" content="收银台：已进小票的品项、备注与合计。" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/atmosphere.css" />
+    <link rel="stylesheet" href="styles/ticket.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">CAFFÈ</a>
+        <nav class="nav">
+          <a href="index.html#menu" data-i18n="nav.menu">菜单</a>
+          <a href="index.html#now" data-i18n="nav.now">此刻的店</a>
+          <a href="index.html#story" data-i18n="nav.story">故事</a>
+          <a href="index.html#visit" data-i18n="nav.visit">到店</a>
+          <a href="index.html#mine" data-i18n="nav.mine">我的</a>
+        </nav>
+        <a class="ticket-link is-active" href="ticket.html" aria-current="page" data-i18n-attr="aria-label:ticket.title">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="9.5" width="16" height="9" rx="1.8" />
+            <path d="M7.5 9.5V6.5A1.5 1.5 0 0 1 9 5h6a1.5 1.5 0 0 1 1.5 1.5v3" />
+            <path d="M7.5 13h3M13.5 13h3M8.5 15.8h7" />
+          </svg>
+          <span class="ticket-count" data-slot="ticket-count" hidden>0</span>
+        </a>
+        <div class="lang" role="group" data-i18n-attr="aria-label:a11y.language">
+          <button class="lang-btn" type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          <button class="lang-btn" type="button" data-set-lang="it" aria-pressed="false">IT</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ticket-page">
+      <section class="ticket-card" aria-labelledby="ticket-title">
+        <header class="ticket-card-head">
+          <h1 id="ticket-title" data-i18n="ticket.title">我的小票</h1>
+          <p class="ticket-hint" data-i18n="ticket.hint">到店把单号报给吧台。</p>
+        </header>
+
+        <p class="menu-state menu-state--error" data-slot="error" role="alert" hidden></p>
+
+        <div class="ticket-empty" data-slot="empty" hidden>
+          <p data-i18n="ticket.empty">小票还是空的，去菜单挑一杯吧。</p>
+          <a class="btn btn-primary btn-small" href="index.html#menu" data-i18n="menu.title">菜单</a>
+        </div>
+
+        <ul class="ticket-lines" data-slot="lines"></ul>
+
+        <footer class="ticket-foot" data-slot="foot" hidden>
+          <div class="ticket-total">
+            <span data-i18n="ticket.total">合计</span>
+            <strong data-slot="total">¥0</strong>
+          </div>
+          <div class="ticket-actions">
+            <a class="btn btn-ghost btn-small" href="index.html#menu" data-i18n="menu.title">菜单</a>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="clear" data-i18n="ticket.clear">清空小票</button>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footer.rights">© 2026 · 仅是一间虚构的店</p>
+      <p data-i18n="footer.privacy">记录只保存在你的浏览器里</p>
+    </footer>
+
+    <script type="module" src="src/ui/ticket.js"></script>
+  </body>
+</html>

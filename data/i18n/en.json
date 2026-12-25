@@ -1,0 +1,175 @@
+{
+  "site": {
+    "tagline": "Coffee is a pause, not a rush."
+  },
+  "nav": {
+    "home": "Home",
+    "menu": "Menu",
+    "now": "Right Now",
+    "story": "Story",
+    "visit": "Visit",
+    "mine": "Mine"
+  },
+  "status": {
+    "open": "Open",
+    "closed": "Closed",
+    "riposo": "On riposo",
+    "closedHint": "See you tomorrow at {open}",
+    "opensAt": "Opens at {time}",
+    "closesAt": "Closes at {time}"
+  },
+  "period": {
+    "morning": "Good morning",
+    "noon": "Good afternoon",
+    "dusk": "Good evening",
+    "night": "Good night"
+  },
+  "greeting": {
+    "new": "Welcome in — push the door.",
+    "returning": "Welcome back.",
+    "lastSeen": "Last time you were looking at {category}.",
+    "continue": "Continue",
+    "restart": "Start fresh"
+  },
+  "menu": {
+    "title": "Menu",
+    "all": "All",
+    "signature": "Signature",
+    "no": "No.",
+    "price": "Price",
+    "soldOut": "Sold out today",
+    "notYet": "Not served yet",
+    "lowStock": "Only a few left",
+    "available": "Available",
+    "unavailableToday": "Not today",
+    "window": "Served {from}–{to}",
+    "quotaLeft": "{n} left today",
+    "viewCard": "Cards",
+    "viewList": "List",
+    "pairing": "Goes well with",
+    "note": "Note to self",
+    "notePlaceholder": "Less sugar, try with…",
+    "addToTicket": "Add to ticket",
+    "added": "Added",
+    "favorite": "Save",
+    "favorited": "Saved",
+    "empty": "Nothing from this section today.",
+    "categories": "Categories"
+  },
+  "tags": {
+    "招牌": "Signature",
+    "含奶": "Contains milk",
+    "含酒精": "Contains alcohol",
+    "无咖啡因": "Caffeine-free",
+    "素食": "Vegetarian",
+    "时段限定": "Time-limited"
+  },
+  "scale": {
+    "caffeine": "Caffeine",
+    "sweetness": "Sweetness"
+  },
+  "seat": {
+    "title": "Right Now",
+    "subtitle": "Seats and counter, as of this moment",
+    "updated": "Updated {time}",
+    "free": "Free",
+    "taken": "Taken",
+    "soon": "Free soon",
+    "reserved": "Reserved",
+    "freeNote": "This seat is waiting for you",
+    "soonNote": "Free in about {min} min",
+    "reservedNote": "Reserved from {time}",
+    "waitTime": "About {min} min wait",
+    "people": "{n} people in the café right now"
+  },
+  "queue": {
+    "title": "At the counter",
+    "ticketNo": "Ticket",
+    "ahead": "Ahead of you",
+    "cups": "{n} cups",
+    "eta": "Ready in about",
+    "minutes": "{n} min",
+    "current": "Now making",
+    "grind": "Grinding",
+    "pull": "Pulling",
+    "milk": "Steaming milk",
+    "serve": "Serving",
+    "empty": "No queue at the counter — you're next.",
+    "updated": "Updated {time}",
+    "note": "This ticket is just for fun — tell the counter your number when you come in."
+  },
+  "ticket": {
+    "title": "My Ticket",
+    "empty": "Your ticket is empty — pick something from the menu.",
+    "total": "Total",
+    "clear": "Clear ticket",
+    "hint": "Tell the counter your number when you arrive.",
+    "addOne": "Add one",
+    "subOne": "Remove one",
+    "remove": "Remove",
+    "lastNote": "Last note: {note}"
+  },
+  "event": {
+    "title": "What's On",
+    "new": "New",
+    "signup": "Sign up",
+    "signupNote": "Sign up at the counter or send a message",
+    "none": "Nothing special coming up."
+  },
+  "story": {
+    "title": "Our Story",
+    "characters": "The people here",
+    "quote": "A regular says"
+  },
+  "visit": {
+    "title": "Visit",
+    "address": "Address",
+    "hours": "Hours",
+    "map": "Open in maps",
+    "copyAddress": "Copy address",
+    "phone": "Phone",
+    "closed": "Closed today",
+    "riposo": "Riposo 15:00–16:30"
+  },
+  "mine": {
+    "title": "Mine",
+    "identity": "You are",
+    "guest": "New guest",
+    "regular": "Regular",
+    "neighbor": "Neighbour",
+    "stamps": "Stamps",
+    "clear": "Clear my traces",
+    "clearConfirm": "Erase everything? You'll be back to your first visit.",
+    "cancel": "Keep it",
+    "confirm": "Erase"
+  },
+  "common": {
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "loading": "Opening the door…",
+    "more": "Learn more"
+  },
+  "error": {
+    "offlineTitle": "The connection dropped — the café is still open",
+    "offlineBody": "Here's the menu you saw last time. The address and hours still apply.",
+    "busyTitle": "A lot of guests right now",
+    "busyBody": "Your turn in about {sec} seconds.",
+    "busyAction": "Browse the menu",
+    "notFoundTitle": "Nothing behind this door",
+    "notFoundBody": "Let's head back to the entrance.",
+    "moduleFail": "This part is hidden by steam for now",
+    "submitFail": "The form didn't reach the counter. Please try again.",
+    "submitFailBody": "Everything you typed is still here."
+  },
+  "a11y": {
+    "language": "Switch language",
+    "currency": "Display currency",
+    "openMenu": "Open menu",
+    "itemImage": "Illustration: {name}"
+  },
+  "footer": {
+    "rights": "© 2026 · A fictional café only",
+    "privacy": "Everything is stored only in your browser"
+  }
+}

@@ -1,0 +1,232 @@
+/* ============================================================
+   styles/ticket.css — 收银台 / 我的小票 页面
+   ============================================================ */
+.ticket-page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) var(--gutter) 56px;
+}
+
+.ticket-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-md);
+  padding: clamp(18px, 3vw, 30px);
+}
+
+.ticket-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--c-line-strong);
+}
+
+.ticket-card-head h1 {
+  font-size: var(--fs-2xl);
+}
+
+.ticket-hint {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+}
+
+/* 空状态 */
+.ticket-empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 36px 8px;
+  text-align: center;
+  color: var(--c-ink-soft);
+}
+
+/* 小票行 */
+.ticket-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.ticket-line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.tl-art {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--c-line);
+  background: var(--c-paper-deep);
+}
+
+.tl-main {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.tl-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tl-name {
+  font-size: 1.2rem;
+}
+
+.tl-price {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--c-accent-deep);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-desc {
+  font-size: var(--fs-sm);
+  color: var(--c-ink-soft);
+  line-height: 1.55;
+}
+
+.tl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  overflow: hidden;
+}
+
+.qty-btn {
+  width: 34px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  font-size: 1.05rem;
+  line-height: 1;
+  color: var(--c-ink);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.qty-btn:hover {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-deep);
+}
+
+.qty-num {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--c-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-ink-soft);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.tl-remove:hover {
+  color: var(--c-brick);
+  border-color: var(--c-brick);
+}
+
+.tl-note {
+  display: grid;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.tl-note-label {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--c-ink-faint);
+}
+
+.tl-note-input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--c-ink);
+}
+
+.tl-note-input::placeholder {
+  color: var(--c-ink-faint);
+}
+
+/* 合计与操作 */
+.ticket-foot {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--c-line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ticket-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--fs-md);
+}
+
+.ticket-total strong {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  color: var(--c-accent-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.ticket-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  .ticket-line {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .tl-art {
+    width: 72px;
+    height: 72px;
+  }
+}

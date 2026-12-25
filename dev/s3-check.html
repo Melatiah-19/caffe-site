@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>S3 底座自检 · caffe-site</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.6 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+        color: #2f241d;
+        background: #f7f2ea;
+      }
+      .wrap { width: min(980px, 100% - 32px); margin: 32px auto 64px; }
+      .eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: #a34b2a; }
+      h1 { font-size: 26px; margin: 4px 0 6px; }
+      .sub { margin: 0 0 22px; color: #7a6353; }
+      section {
+        background: #fffdf9;
+        border: 1px solid #e6d8c4;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-bottom: 16px;
+      }
+      h2 { font-size: 16px; margin: 0 0 10px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+      button {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid #d8c4aa;
+        background: #fffaf3;
+        color: #2f241d;
+        cursor: pointer;
+      }
+      button:hover { border-color: #a34b2a; color: #a34b2a; }
+      button:focus-visible { outline: 2px solid #a34b2a; outline-offset: 2px; }
+      button.is-active { background: #a34b2a; color: #fff; border-color: #a34b2a; }
+      pre {
+        margin: 0;
+        padding: 12px;
+        background: #2f241d;
+        color: #f4ecdf;
+        border-radius: 10px;
+        overflow: auto;
+        font-size: 12.5px;
+        line-height: 1.55;
+      }
+      .demo { margin: 6px 0; }
+      .demo::before { content: "· "; color: #a34b2a; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="eyebrow">S3 · 底座</p>
+        <h1>src/core 自检</h1>
+        <p class="sub">验证 clock / seed / store / rules / i18n / cache 六个模块。验证完可保留作为开发工具。</p>
+      </header>
+
+      <section>
+        <h2>1 · 时钟 clock.js</h2>
+        <div class="row">
+          <button type="button" data-mock="now">恢复真实时间</button>
+          <button type="button" data-mock="th-10:30">周四 10:30</button>
+          <button type="button" data-mock="th-15:30">周四 15:30（午休）</button>
+          <button type="button" data-mock="th-17:30">周四 17:30</button>
+          <button type="button" data-mock="th-21:00">周四 21:00（打烊）</button>
+          <button type="button" data-mock="sun-09:00">周日 09:00</button>
+          <button type="button" data-mock="sun-16:00">周日 16:00</button>
+        </div>
+        <pre id="clock-out">加载中…</pre>
+      </section>
+
+      <section>
+        <h2>2 · 种子 seed.js</h2>
+        <pre id="seed-out">加载中…</pre>
+      </section>
+
+      <section>
+        <h2>3 · 存储 store.js</h2>
+        <div class="row">
+          <button type="button" id="st-write">写入测试值</button>
+          <button type="button" id="st-ttl">写入 1.5 秒过期项</button>
+          <button type="button" id="st-read">读取</button>
+          <button type="button" id="st-clear">clearAll（清除痕迹）</button>
+        </div>
+        <pre id="store-out">加载中…</pre>
+      </section>
+
+      <section>
+        <h2>4 · 规则 rules.js（menu.json）</h2>
+        <pre id="rules-out">加载中…</pre>
+      </section>
+
+      <section>
+        <h2>5 · 语言 i18n.js</h2>
+        <div class="row" id="lang-btns">
+          <button type="button" data-lang="zh">中文</button>
+          <button type="button" data-lang="en">English</button>
+          <button type="button" data-lang="it">Italiano</button>
+        </div>
+        <p class="demo" data-i18n="status.open">营业中</p>
+        <p class="demo" data-i18n="site.tagline">咖啡是一段停顿，不是一场赶路。</p>
+        <p class="demo" data-i18n="nav.menu">菜单</p>
+        <p class="demo" data-i18n="error.offlineTitle">网络断了，店还开着</p>
+        <pre id="i18n-out">加载中…</pre>
+      </section>
+
+      <section>
+        <h2>6 · 缓存 cache.js</h2>
+        <div class="row">
+          <button type="button" id="cache-visit">记一次访问</button>
+          <button type="button" id="cache-event">记一条事件</button>
+          <button type="button" id="cache-load">fetchWithCache 读 menu.json</button>
+          <button type="button" id="cache-clear">清空快照</button>
+        </div>
+        <pre id="cache-out">加载中…</pre>
+      </section>
+    </main>
+    <script type="module" src="./s3-check.js"></script>
+  </body>
+</html>

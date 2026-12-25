@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>BUSY · 此刻客人有点多</title>
+    <link rel="stylesheet" href="./errors.css" />
+  </head>
+  <body class="err" data-error="busy">
+    <main class="err-card">
+      <div class="err-art" aria-hidden="true">
+        <svg class="err-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="21" cy="23" r="6" />
+          <path d="M9 50v-4a12 12 0 0 1 24 0v4" />
+          <circle cx="43" cy="23" r="6" />
+          <path d="M35 46.5a12 12 0 0 1 20 3.5v0" />
+          <path d="M48 50h7v-4" />
+        </svg>
+      </div>
+      <p class="err-code" data-slot="code">BUSY</p>
+      <h1 class="err-title" data-slot="title">此刻客人有点多</h1>
+      <p class="err-body" data-slot="body">预计 30 秒后轮到你。</p>
+      <div class="err-actions">
+        <a class="btn btn-primary" data-slot="primary" href="../index.html#menu">先看菜单</a>
+        <button class="btn btn-ghost" data-slot="retry" type="button">再试一次</button>
+      </div>
+      <nav class="lang-switch" aria-label="Language / 语言 / Lingua">
+        <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang-btn="it" aria-pressed="false">IT</button>
+      </nav>
+      <p class="err-foot">© 2026 · 仅是一间虚构的店</p>
+    </main>
+    <script type="module" src="./error.js"></script>
+  </body>
+</html>

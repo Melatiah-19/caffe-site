@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>404 · 这扇门后面什么都没有</title>
+    <link rel="stylesheet" href="./errors.css" />
+  </head>
+  <body class="err" data-error="notFound">
+    <main class="err-card">
+      <div class="err-art" aria-hidden="true">
+        <svg class="err-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 54V12a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v42" />
+          <path d="M16 54h32" />
+          <circle cx="36" cy="34" r="1.6" />
+          <path d="M29 22h4" />
+        </svg>
+      </div>
+      <p class="err-code" data-slot="code">404</p>
+      <h1 class="err-title" data-slot="title">这扇门后面什么都没有</h1>
+      <p class="err-body" data-slot="body">回到门口去吧。</p>
+      <div class="err-actions">
+        <a class="btn btn-primary" data-slot="primary" href="../index.html">回到首页</a>
+      </div>
+      <nav class="lang-switch" aria-label="Language / 语言 / Lingua">
+        <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang-btn="it" aria-pressed="false">IT</button>
+      </nav>
+      <p class="err-foot">© 2026 · 仅是一间虚构的店</p>
+    </main>
+    <script type="module" src="./error.js"></script>
+  </body>
+</html>

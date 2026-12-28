@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-24",
+  "events": [
+    {
+      "id": "aperitivo",
+      "isNew": false,
+      "title": {
+        "it": "Aperitivo Hour",
+        "zh": "开胃酒时光",
+        "en": "Aperitivo Hour"
+      },
+      "desc": {
+        "zh": "十七点到十九点，Spritz 配一小碟橄榄和佛卡夏。站着喝，和邻座聊两句。",
+        "en": "From five to seven, Spritz with a small plate of olives and focaccia. Drink standing, talk to whoever is next to you.",
+        "it": "Dalle cinque alle sette, Spritz con olive e focaccia. Si beve in piedi, chiacchierando con chi ti sta accanto."
+      },
+      "when": {
+        "type": "daily",
+        "days": [1, 2, 3, 4, 5, 6, 0],
+        "from": "17:00",
+        "to": "19:00",
+        "text": {
+          "it": "Tutti i giorni, 17:00–19:00",
+          "zh": "每天 17:00–19:00",
+          "en": "Daily, 17:00–19:00"
+        }
+      },
+      "signup": null,
+      "until": null
+    },
+    {
+      "id": "domenica-fisarmonica",
+      "isNew": false,
+      "title": {
+        "it": "Fisarmonica della domenica",
+        "zh": "周日的手风琴",
+        "en": "Sunday Accordion"
+      },
+      "desc": {
+        "zh": "周日早上十点半，一位老先生在门口拉手风琴，只拉没人记得名字的老歌。",
+        "en": "Sunday mornings at half past ten, an old gentleman plays the accordion by the door — only songs nobody remembers the names of.",
+        "it": "La domenica mattina alle dieci e mezza, un signore anziano suona la fisarmonica sulla porta: solo canzoni di cui nessuno ricorda il titolo."
+      },
+      "when": {
+        "type": "weekly",
+        "days": [0],
+        "from": "10:30",
+        "to": "12:00",
+        "text": {
+          "it": "Ogni domenica, 10:30–12:00",
+          "zh": "每周日 10:30–12:00",
+          "en": "Sundays, 10:30–12:00"
+        }
+      },
+      "signup": null,
+      "until": null
+    },
+    {
+      "id": "lezione-espresso",
+      "isNew": true,
+      "title": {
+        "it": "Piccola lezione di espresso",
+        "zh": "浓缩品鉴小课",
+        "en": "Espresso Tasting Class"
+      },
+      "desc": {
+        "zh": "每月第一个周六，六个座位，教你怎么尝出酸甜和坚果味，以及为什么不该往好豆子里加糖。",
+        "en": "First Saturday of every month, six seats. Learn to taste acidity and nuts, and why you shouldn't put sugar in good beans.",
+        "it": "Il primo sabato del mese, sei posti. Si impara a riconoscere acidità e note di nocciola, e perché non mettere lo zucchero nel caffè buono."
+      },
+      "when": {
+        "type": "monthly",
+        "nth": [1],
+        "weekday": 6,
+        "from": "10:00",
+        "to": "11:30",
+        "text": {
+          "it": "Primo sabato del mese, 10:00–11:30",
+          "zh": "每月第一个周六 10:00–11:30",
+          "en": "First Saturday of every month, 10:00–11:30"
+        }
+      },
+      "signup": {
+        "url": null,
+        "note": {
+          "zh": "到柜台或私信报名，六个座位。",
+          "en": "Sign up at the counter or send us a message — six seats.",
+          "it": "Iscriviti al banco o scrivici: sei posti."
+        }
+      },
+      "until": null
+    }
+  ]
+}

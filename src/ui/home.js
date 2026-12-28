@@ -11,6 +11,9 @@ import { formatPrice } from '../core/price.js';
 import { loadMenu, sortedCategories, itemById, itemsIn } from '../modules/menu.js';
 import { addToTicket, qtyOf, ticketCount, totalCny } from '../modules/ticket.js';
 import { seats, peopleCount, waitMinutes, queue } from '../modules/now.js';
+import { loadStories, loadEvents } from '../modules/content.js';
+import place from '../../config/place.js';
+import hours from '../../config/hours.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -24,7 +27,7 @@ const HEART =
 const PLUS =
   '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 
-const ui = { menu: null, category: 'all', view: 'grid' };
+const ui = { menu: null, category: 'all', view: 'grid', stories: undefined, events: undefined };
 
 const el = {
   statusLine: $('[data-slot="status-line"]'),
@@ -52,10 +55,19 @@ const el = {
   favList: $('[data-slot="fav-list"]'),
   mineTicketText: $('[data-slot="mine-ticket-text"]'),
   clearBtn: $('[data-slot="clear-btn"]'),
-  confirmBox: $('[data-slot="confirm"]')
+  confirmBox: $('[data-slot="confirm"]'),
+  storyChapters: $('[data-slot="story-chapters"]'),
+  storyCharacters: $('[data-slot="story-characters"]'),
+  storyQuote: $('[data-slot="story-quote"]'),
+  visitAddress: $('[data-slot="visit-address"]'),
+  visitPhone: $('[data-slot="visit-phone"]'),
+  visitMap: $('[data-slot="visit-map"]'),
+  visitCopy: $('[data-slot="visit-copy"]'),
+  hoursList: $('[data-slot="hours"]'),
+  eventsList: $('[data-slot="events"]')
 };
 
-const nameIn = (obj, lang) => (obj && (obj[lang] || obj.zh)) || '';
+const nameIn = (obj, lang) => (typeof obj === 'string' ? obj : (obj && (obj[lang] || obj.zh)) || '');
 
 /* ---------- 文档标题 / 描述 ---------- */
 function syncDocMeta() {
@@ -411,6 +423,180 @@ function bindClear() {
   });
 }
 
+
+/* ---------- 故事（#story） ---------- */
+function renderStory() {
+  if (!el.storyChapters) return;
+  const lang = getLang();
+  const data = ui.stories;
+  if (data === undefined) return;
+  if (!data) {
+    el.storyChapters.innerHTML = `<p class="menu-state">${esc(t('error.moduleFail', null, lang))}</p>`;
+    return;
+  }
+
+  el.storyChapters.innerHTML = (data.chapters || [])
+    .map(
+      (c) => `<article class="chapter">
+        ${c.year ? `<p class="chapter-year">${esc(nameIn(c.year, lang))}</p>` : ''}
+        <h3 class="chapter-title">${esc(nameIn(c.title, lang))}</h3>
+        <p class="chapter-body">${esc(nameIn(c.body, lang))}</p>
+      </article>`
+    )
+    .join('');
+
+  el.storyCharacters.innerHTML = (data.characters || [])
+    .map((p) => {
+      const nm = nameIn(p.name, lang);
+      return `<li class="character">
+        <span class="char-avatar" aria-hidden="true">${esc((nm || '?').slice(0, 1))}</span>
+        <div class="char-main">
+          <p class="char-top"><span class="char-name">${esc(nm)}</span><span class="char-role">${esc(nameIn(p.role, lang))}</span></p>
+          <p class="char-bio">${esc(nameIn(p.bio, lang))}</p>
+        </div>
+      </li>`;
+    })
+    .join('');
+
+  const q = data.regularQuote;
+  if (q) {
+    const qt = nameIn(q.text, lang);
+    const quoted = lang === 'zh' ? `「${qt}」` : `“${qt}”`;
+    el.storyQuote.hidden = false;
+    el.storyQuote.innerHTML = `<p class="panel-label">${esc(t('story.quote', null, lang))}</p>
+      <blockquote class="quote-text">${esc(quoted)}</blockquote>
+      <p class="quote-by">— ${esc(q.by || 'Marco')}</p>`;
+  } else {
+    el.storyQuote.hidden = true;
+  }
+}
+
+/* ---------- 到店（#visit） ---------- */
+function weekdayName(dayIndex, lang) {
+  const locale = { zh: 'zh-CN', en: 'en-US', it: 'it-IT' }[lang] || 'zh-CN';
+  const base = new Date(2024, 0, 7 + dayIndex); // 2024-01-07 是周日
+  try {
+    return new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(base);
+  } catch (err) {
+    return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][dayIndex] || '';
+  }
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+function renderVisit() {
+  if (!el.visitAddress) return;
+  const lang = getLang();
+  const now = clock.now();
+  const today = now.getDay();
+  const closedToday = clock.isClosedToday(now);
+
+  el.visitAddress.textContent = nameIn(place.address, lang);
+  el.visitPhone.textContent = place.phone || '—';
+  if (el.visitMap) el.visitMap.href = place.mapUrl || '#';
+
+  const rows = [];
+  rows.push({
+    label: `${weekdayName(1, lang)} – ${weekdayName(6, lang)}`,
+    value: `${hours.open}–${hours.close}`,
+    today: today !== 0 && !closedToday
+  });
+  if (hours.sunday) {
+    rows.push({
+      label: weekdayName(0, lang),
+      value: `${hours.sunday.open}–${hours.sunday.close}`,
+      today: today === 0 && !closedToday
+    });
+  }
+
+  let html = rows
+    .map(
+      (r) => `<li class="hours-row${r.today ? ' is-today' : ''}">
+        <span class="hours-day">${esc(r.label)}</span>
+        <span class="hours-time">${esc(r.value)}</span>
+      </li>`
+    )
+    .join('');
+
+  const extra = [];
+  if (hours.riposo) extra.push(`<li class="hours-note">${esc(t('visit.riposo', null, lang))}</li>`);
+  if (Array.isArray(hours.closedDates) && hours.closedDates.length) {
+    extra.push(`<li class="hours-note">${esc(hours.closedDates.join(' / '))} · ${esc(t('visit.closed', null, lang))}</li>`);
+  }
+  if (closedToday) extra.unshift(`<li class="hours-today-closed">${esc(t('visit.closed', null, lang))}</li>`);
+  el.hoursList.innerHTML = html + extra.join('');
+}
+
+/* ---------- 活动（#visit 内） ---------- */
+function markEventSeen(id) {
+  const seen = new Set(store.get(KEYS.eventsSeen, []) || []);
+  if (seen.has(id)) return false;
+  seen.add(id);
+  store.set(KEYS.eventsSeen, [...seen].slice(-50));
+  return true;
+}
+
+function renderEvents() {
+  if (!el.eventsList) return;
+  const lang = getLang();
+  const data = ui.events;
+  if (data === undefined) return;
+  const list = (data && data.events) || [];
+  if (!list.length) {
+    el.eventsList.innerHTML = `<li class="event-empty">${esc(t('event.none', null, lang))}</li>`;
+    return;
+  }
+  const seen = new Set(store.get(KEYS.eventsSeen, []) || []);
+  el.eventsList.innerHTML = list
+    .map((ev) => {
+      const isNew = !!ev.isNew && !seen.has(ev.id);
+      const title = nameIn(ev.title, lang);
+      const desc = nameIn(ev.desc, lang);
+      const when = nameIn(ev.when && ev.when.text, lang);
+      let action;
+      if (ev.signup && ev.signup.url) {
+        action = `<a class="btn btn-primary btn-small" href="${esc(ev.signup.url)}" target="_blank" rel="noopener noreferrer">${esc(
+          t('event.signup', null, lang)
+        )}</a>`;
+      } else {
+        const note = ev.signup && ev.signup.note ? ` ${nameIn(ev.signup.note, lang)}` : '';
+        action = `<p class="event-signup-note">${esc(t('event.signupNote', null, lang) + note)}</p>`;
+      }
+      return `<li class="event${isNew ? ' is-new' : ''}" data-event="${esc(ev.id)}">
+        <div class="event-main">
+          <div class="event-top">
+            <h4 class="event-name">${esc(title)}${isNew ? `<span class="event-new">${esc(t('event.new', null, lang))}</span>` : ''}</h4>
+            <p class="event-when">${esc(when)}</p>
+          </div>
+          <p class="event-desc">${esc(desc)}</p>
+        </div>
+        <div class="event-foot">${action}</div>
+      </li>`;
+    })
+    .join('');
+}
+
 function bindEvents() {
   // 语言切换
   $$('[data-set-lang]').forEach((b) =>
@@ -503,12 +689,35 @@ function bindEvents() {
     }
   });
 
+  if (el.visitCopy) {
+    el.visitCopy.addEventListener('click', async () => {
+      const ok = await copyText(nameIn(place.address, getLang()));
+      el.visitCopy.textContent = ok ? '✓' : '—';
+      clearTimeout(el.visitCopy._t);
+      el.visitCopy._t = setTimeout(() => {
+        el.visitCopy.textContent = t('visit.copyAddress');
+      }, 1200);
+    });
+  }
+
+  if (el.eventsList) {
+    el.eventsList.addEventListener('click', (e) => {
+      const li = e.target.closest('.event');
+      if (!li) return;
+      const id = li.dataset.event;
+      if (id && markEventSeen(id)) renderEvents();
+    });
+  }
+
   // 语言变化后，所有由 JS 渲染的文字一起刷新
   document.addEventListener('cafe:langchange', () => {
     syncLangButtons();
     syncDocMeta();
     renderStatus();
     renderNow();
+    renderVisit();
+    renderStory();
+    renderEvents();
     if (ui.menu) {
       renderWelcome();
       renderTabs();
@@ -529,6 +738,7 @@ async function init() {
   trackVisit();
   renderStatus();
   renderNow();
+  renderVisit();
   renderMine();
   bindEvents();
   bindClear();
@@ -545,6 +755,18 @@ async function init() {
     el.error.hidden = false;
     el.error.textContent = t('error.moduleFail');
   }
+
+  // 故事与活动（失败不阻塞页面，显示占位提示）
+  try {
+    const [stories, events] = await Promise.all([loadStories(), loadEvents()]);
+    ui.stories = stories;
+    ui.events = events;
+  } catch (err) {
+    ui.stories = null;
+    ui.events = null;
+  }
+  renderStory();
+  renderEvents();
 
   // 状态条与「此刻的店」每 30 秒刷新；卡片状态每分钟刷新一次（跨时段/配额日切时自动跟上）
   setInterval(() => {

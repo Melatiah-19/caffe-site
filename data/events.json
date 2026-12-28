@@ -1,95 +1,64 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24",
+  "note": "报名链接为空（url: null）时显示「到柜台或私信报名」+ note 里的说明；填入 url 后自动变成「报名」按钮。when.text 是页面显示用的一行说明，when.days/from/to 留给逻辑判断。",
   "events": [
     {
       "id": "aperitivo",
-      "isNew": false,
-      "title": {
-        "it": "Aperitivo Hour",
-        "zh": "开胃酒时光",
-        "en": "Aperitivo Hour"
-      },
+      "title": { "zh": "开胃酒时光", "en": "Aperitivo hour", "it": "Ora dell'aperitivo" },
       "desc": {
-        "zh": "十七点到十九点，Spritz 配一小碟橄榄和佛卡夏。站着喝，和邻座聊两句。",
-        "en": "From five to seven, Spritz with a small plate of olives and focaccia. Drink standing, talk to whoever is next to you.",
-        "it": "Dalle cinque alle sette, Spritz con olive e focaccia. Si beve in piedi, chiacchierando con chi ti sta accanto."
+        "zh": "傍晚五点后，点任意一杯饮品，吧台配上几样小食。站着聊、坐着聊，都算数。",
+        "en": "After five, any drink comes with a few counter snacks. Chat standing up or sitting down — both count.",
+        "it": "Dopo le cinque, ogni drink arriva con qualche stuzzichino dal banco. Si chiacchiera in piedi o seduti, conta lo stesso."
       },
       "when": {
-        "type": "daily",
-        "days": [1, 2, 3, 4, 5, 6, 0],
+        "days": [1, 2, 3, 4, 5, 6],
         "from": "17:00",
         "to": "19:00",
-        "text": {
-          "it": "Tutti i giorni, 17:00–19:00",
-          "zh": "每天 17:00–19:00",
-          "en": "Daily, 17:00–19:00"
-        }
+        "text": { "zh": "每日 17:00–19:00", "en": "Daily 17:00–19:00", "it": "Ogni giorno 17:00–19:00" }
       },
-      "signup": null,
-      "until": null
+      "isNew": false,
+      "signup": null
     },
     {
       "id": "domenica-fisarmonica",
-      "isNew": false,
-      "title": {
-        "it": "Fisarmonica della domenica",
-        "zh": "周日的手风琴",
-        "en": "Sunday Accordion"
-      },
+      "title": { "zh": "周日手风琴", "en": "Sunday accordion", "it": "Fisarmonica della domenica" },
       "desc": {
-        "zh": "周日早上十点半，一位老先生在门口拉手风琴，只拉没人记得名字的老歌。",
-        "en": "Sunday mornings at half past ten, an old gentleman plays the accordion by the door — only songs nobody remembers the names of.",
-        "it": "La domenica mattina alle dieci e mezza, un signore anziano suona la fisarmonica sulla porta: solo canzoni di cui nessuno ricorda il titolo."
+        "zh": "周日早上，有人带着手风琴坐在门口。不表演，只是让空气里多一点节拍。",
+        "en": "On Sunday mornings someone sits at the door with an accordion. No performance — just a little more rhythm in the air.",
+        "it": "La domenica mattina qualcuno si siede sull'uscio con una fisarmonica. Senza esibirsi: solo un po' più di ritmo nell'aria."
       },
       "when": {
-        "type": "weekly",
         "days": [0],
         "from": "10:30",
         "to": "12:00",
-        "text": {
-          "it": "Ogni domenica, 10:30–12:00",
-          "zh": "每周日 10:30–12:00",
-          "en": "Sundays, 10:30–12:00"
-        }
+        "text": { "zh": "周日 10:30–12:00", "en": "Sundays 10:30–12:00", "it": "Domenica 10:30–12:00" }
       },
-      "signup": null,
-      "until": null
+      "isNew": false,
+      "signup": null
     },
     {
       "id": "lezione-espresso",
-      "isNew": true,
-      "title": {
-        "it": "Piccola lezione di espresso",
-        "zh": "浓缩品鉴小课",
-        "en": "Espresso Tasting Class"
-      },
+      "title": { "zh": "浓缩咖啡小课", "en": "Espresso class", "it": "Lezione di espresso" },
       "desc": {
-        "zh": "每月第一个周六，六个座位，教你怎么尝出酸甜和坚果味，以及为什么不该往好豆子里加糖。",
-        "en": "First Saturday of every month, six seats. Learn to taste acidity and nuts, and why you shouldn't put sugar in good beans.",
-        "it": "Il primo sabato del mese, sei posti. Si impara a riconoscere acidità e note di nocciola, e perché non mettere lo zucchero nel caffè buono."
+        "zh": "每月第一个周六，带你走一遍从研磨到出杯的四步，顺便尝尝自己做的第一杯。",
+        "en": "First Saturday of every month: walk through the four steps from grind to cup, then taste your first one.",
+        "it": "Il primo sabato del mese: i quattro passaggi dalla macinatura alla tazza, poi assaggi il tuo primo caffè."
       },
       "when": {
-        "type": "monthly",
-        "nth": [1],
-        "weekday": 6,
+        "days": [6],
         "from": "10:00",
         "to": "11:30",
-        "text": {
-          "it": "Primo sabato del mese, 10:00–11:30",
-          "zh": "每月第一个周六 10:00–11:30",
-          "en": "First Saturday of every month, 10:00–11:30"
-        }
+        "text": { "zh": "每月第一个周六 10:00–11:30", "en": "1st Saturday monthly, 10:00–11:30", "it": "Primo sabato del mese, 10:00–11:30" }
       },
+      "isNew": true,
       "signup": {
         "url": null,
         "note": {
-          "zh": "到柜台或私信报名，六个座位。",
-          "en": "Sign up at the counter or send us a message — six seats.",
-          "it": "Iscriviti al banco o scrivici: sei posti."
+          "zh": "线上报名即将开放；想先留个位置，来店里说一声就好。",
+          "en": "Online sign-up is opening soon — drop by and we'll hold you a spot.",
+          "it": "L'iscrizione online aprirà presto: passa in caffè e ti teniamo un posto."
         }
-      },
-      "until": null
+      }
     }
   ]
 }

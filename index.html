@@ -158,15 +158,59 @@
         </div>
       </section>
 
-      <section class="teasers">
-        <article class="teaser" id="story">
-          <h2 data-i18n="story.title">店主故事</h2>
-          <p data-i18n="common.loading">正在打开门……</p>
-        </article>
-        <article class="teaser" id="visit">
-          <h2 data-i18n="visit.title">到店</h2>
-          <p data-i18n="common.loading">正在打开门……</p>
-        </article>
+      <section class="story" id="story" aria-labelledby="story-title">
+        <header class="section-head">
+          <div>
+            <h2 class="section-title" id="story-title" data-i18n="story.title">店主故事</h2>
+          </div>
+        </header>
+        <div class="story-grid">
+          <div class="panel story-text" data-slot="story-chapters"></div>
+          <aside class="panel story-quote" data-slot="story-quote" hidden></aside>
+        </div>
+        <div class="story-people">
+          <h3 class="panel-title people-title" data-i18n="story.characters">店里的人</h3>
+          <ul class="characters" data-slot="story-characters"></ul>
+        </div>
+      </section>
+
+      <section class="visit" id="visit" aria-labelledby="visit-title">
+        <header class="section-head">
+          <div>
+            <h2 class="section-title" id="visit-title" data-i18n="visit.title">到店</h2>
+          </div>
+        </header>
+
+        <div class="visit-grid">
+          <div class="panel visit-info">
+            <p class="panel-label" data-i18n="visit.address">地址</p>
+            <p class="visit-address" data-slot="visit-address"></p>
+            <div class="visit-actions">
+              <a class="btn btn-ghost btn-small" data-slot="visit-map" href="#" target="_blank" rel="noopener noreferrer" data-i18n="visit.map">
+                在地图中打开
+              </a>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="visit-copy" data-i18n="visit.copyAddress">
+                复制地址
+              </button>
+            </div>
+            <p class="panel-label visit-phone-label" data-i18n="visit.phone">电话</p>
+            <p class="visit-phone" data-slot="visit-phone"></p>
+          </div>
+
+          <div class="panel visit-hours">
+            <p class="panel-label" data-i18n="visit.hours">营业时间</p>
+            <ul class="hours" data-slot="hours"></ul>
+          </div>
+        </div>
+
+        <div class="events" aria-labelledby="events-title">
+          <header class="section-head">
+            <div>
+              <h3 class="section-title events-title" id="events-title" data-i18n="event.title">活动</h3>
+            </div>
+          </header>
+          <ul class="events-list" data-slot="events"></ul>
+        </div>
       </section>
     </main>
 

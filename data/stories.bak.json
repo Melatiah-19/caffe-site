@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "provisional": true,
+  "story": {
+    "title": {
+      "it": "La nostra storia",
+      "zh": "店主故事",
+      "en": "Our Story"
+    },
+    "paragraphs": [
+      {
+        "id": "origin",
+        "heading": {
+          "it": "L'inizio",
+          "zh": "起源",
+          "en": "The Beginning"
+        },
+        "text": {
+          "zh": "1978 年冬天，Rosa 用一笔遣散费买下街角这间二十平米的小店，还有一台二手的 Gaggia。她只会三件事：磨豆、擦铜把手、把门打开。",
+          "en": "In the winter of 1978, Rosa bought this twenty-square-metre corner shop with her severance pay — and a second-hand Gaggia with it. She knew only three things: grind the beans, polish the brass handle, open the door.",
+          "it": "Nell'inverno del 1978, Rosa comprò questo angolo di venti metri quadri con la liquidazione, e con esso una Gaggia di seconda mano. Sapeva fare solo tre cose: macinare il caffè, lucidare la maniglia di ottone, aprire la porta."
+        }
+      },
+      {
+        "id": "craft",
+        "heading": {
+          "it": "La regola",
+          "zh": "坚持",
+          "en": "The Rule"
+        },
+        "text": {
+          "zh": "四十七年只换过三次咖啡机，配方一次也没动过。每天早晨的顺序永远是：磨豆、擦把手、开灯，然后等第一位客人推门。",
+          "en": "Forty-seven years, three espresso machines, and not one change to the recipe. Every morning the order is always the same: grind the beans, polish the handle, switch on the light, then wait for the first customer to push the door.",
+          "it": "Quarantasette anni, tre macchine cambiate e nemmeno una ricetta modificata. Ogni mattina l'ordine è sempre lo stesso: macinare il caffè, lucidare la maniglia, accendere la luce, poi aspettare che qualcuno spinga la porta."
+        }
+      },
+      {
+        "id": "today",
+        "heading": {
+          "it": "Oggi",
+          "zh": "今天",
+          "en": "Today"
+        },
+        "text": {
+          "zh": "如今孙女 Giulia 接了手，老菜单一个字没改，只在傍晚添了一杯 Spritz。Rosa 偶尔坐在门口那张小圆桌，喝完浓缩就走，从不点评。",
+          "en": "Now her granddaughter Giulia runs the place. The old menu is unchanged, save for one Spritz added at dusk. Rosa sometimes sits at the little round table by the door, drinks her espresso and leaves without a word of review.",
+          "it": "Ora è la nipote Giulia a mandare avanti il locale. Il vecchio menù è rimasto identico, con l'aggiunta di uno Spritz verso sera. Rosa ogni tanto siede al tavolino vicino alla porta, beve il suo espresso e se ne va senza commenti."
+        }
+      }
+    ]
+  },
+  "characters": [
+    {
+      "id": "rosa",
+      "name": "Rosa",
+      "role": {
+        "it": "Fondatrice",
+        "zh": "创始人",
+        "en": "Founder"
+      },
+      "bio": {
+        "zh": "1978 年开出这家店。相信一杯浓缩只要三十秒，但人应该在店里多待一会儿。",
+        "en": "Opened the café in 1978. Believes an espresso takes thirty seconds, but a person should linger a little longer.",
+        "it": "Ha aperto il bar nel 1978. Pensa che un espresso duri trenta secondi, ma che una persona debba restare un po' di più."
+      },
+      "avatar": null
+    },
+    {
+      "id": "giulia",
+      "name": "Giulia",
+      "role": {
+        "it": "Titolare",
+        "zh": "现任店主",
+        "en": "Current Owner"
+      },
+      "bio": {
+        "zh": "Rosa 的孙女。保留了老菜单，只偷偷在傍晚加了一杯 Spritz。记得每位街坊的名字。",
+        "en": "Rosa's granddaughter. Kept the old menu and quietly added one Spritz at dusk. Knows every neighbour by name.",
+        "it": "La nipote di Rosa. Ha tenuto il vecchio menù e aggiunto di nascosto uno Spritz verso sera. Conosce per nome ogni vicino."
+      },
+      "avatar": null
+    },
+    {
+      "id": "marco",
+      "name": "Marco",
+      "role": {
+        "it": "Cliente abituale",
+        "zh": "常客",
+        "en": "Regular"
+      },
+      "bio": {
+        "zh": "在吧台前站了二十六年，每天同一句：「老样子，谢谢。」",
+        "en": "Has stood at the counter for twenty-six years. Every day the same line: 'The usual, thanks.'",
+        "it": "Sta al bancone da ventisei anni. Ogni giorno la stessa frase: «Il solito, grazie»."
+      },
+      "avatar": null
+    }
+  ],
+  "regularQuote": {
+    "text": {
+      "it": "Sto qui da ventisei anni; il caffè dura sempre trenta secondi.",
+      "zh": "我在这里站了二十六年，咖啡永远只花三十秒。",
+      "en": "I've stood here for twenty-six years; the coffee always takes exactly thirty seconds."
+    },
+    "author": "Marco"
+  }
+}

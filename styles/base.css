@@ -175,3 +175,8 @@ button,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 语言词典应用前先隐藏，避免中文→其他语言切换引起的布局抖动（JS 就绪后移除） */
+html.i18n-pending body {
+  visibility: hidden;
+}

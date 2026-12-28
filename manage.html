@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5eee0" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <title>CAFFÈ · 店主管理台</title>
+    <meta name="robots" content="noindex" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/sections.css" />
+    <link rel="stylesheet" href="styles/manage.css" />
+  </head>
+  <body class="manage-body">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">CAFFÈ</a>
+        <span class="manage-crumb" data-i18n="manage.title">店主管理台</span>
+        <div class="manage-top-actions">
+          <div class="lang" role="group" aria-label="语言">
+            <button class="lang-btn" type="button" data-set-lang="zh">中文</button>
+            <button class="lang-btn" type="button" data-set-lang="en">EN</button>
+            <button class="lang-btn" type="button" data-set-lang="it">IT</button>
+          </div>
+          <a class="btn btn-ghost btn-small" href="index.html" data-i18n="manage.back">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="manage">
+      <!-- 未登录：先输账号 -->
+      <section class="manage-gate panel" data-slot="gate" hidden>
+        <h1 class="manage-h1" data-i18n="manage.gateTitle">先登录店主</h1>
+        <p class="manage-hint" data-i18n="manage.gateHint">演示账号：owner；12 小时内免重复登录。</p>
+        <form class="manage-gate-form" data-slot="gate-form" novalidate>
+          <label class="admin-label" for="gate-account" data-i18n="manage.account">管理员账号</label>
+          <input id="gate-account" class="admin-input" type="text" data-slot="gate-input" autocomplete="off" />
+          <p class="admin-error" data-slot="gate-error" role="alert" hidden></p>
+          <button class="btn btn-primary btn-small" type="submit" data-i18n="manage.enter">进入</button>
+        </form>
+      </section>
+
+      <div class="manage-app" data-slot="app" hidden>
+        <nav class="manage-tabs" data-slot="tabs">
+          <a class="manage-tab" href="#menu" data-tab="menu" data-i18n="manage.tabsMenu">商品</a>
+          <a class="manage-tab" href="#seats" data-tab="seats" data-i18n="manage.tabsSeats">座位与人数</a>
+          <a class="manage-tab" href="#events" data-tab="events" data-i18n="manage.tabsEvents">活动</a>
+        </nav>
+
+        <!-- 商品 -->
+        <section class="manage-panel panel" id="menu" data-panel="menu" aria-labelledby="manage-menu-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-menu-title" data-i18n="manage.menuTitle">菜单商品</h1>
+              <p class="manage-hint" data-i18n="manage.menuHint">添加、编辑或删除品项；保存后首页立即生效。</p>
+            </div>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="menu-reset" data-i18n="manage.restoreAll">恢复默认菜单</button>
+          </header>
+
+          <form class="manage-form" data-slot="menu-form" novalidate>
+            <h2 class="manage-subtitle" data-slot="menu-form-title" data-i18n="manage.addItem">添加商品</h2>
+            <p class="admin-label" data-i18n="manage.fieldName">名称（中 / EN / IT）</p>
+            <div class="manage-grid3">
+              <input class="admin-input" type="text" data-field="nzh" placeholder="中文" aria-label="中文名" />
+              <input class="admin-input" type="text" data-field="nen" placeholder="EN" aria-label="English name" />
+              <input class="admin-input" type="text" data-field="nit" placeholder="IT" aria-label="Nome italiano" />
+            </div>
+            <p class="admin-label" data-i18n="manage.fieldDesc">简介（中 / EN / IT）</p>
+            <div class="manage-grid3">
+              <input class="admin-input" type="text" data-field="dzh" placeholder="中文" aria-label="中文简介" />
+              <input class="admin-input" type="text" data-field="den" placeholder="EN" aria-label="English description" />
+              <input class="admin-input" type="text" data-field="dit" placeholder="IT" aria-label="Descrizione italiana" />
+            </div>
+            <div class="manage-grid4">
+              <label class="manage-field">
+                <span class="admin-label" data-i18n="manage.fieldPrice">价格</span>
+                <input class="admin-input" type="number" min="1" step="1" data-field="price" />
+              </label>
+              <label class="manage-field">
+                <span class="admin-label" data-i18n="manage.fieldQuota">今日份数（留空不限）</span>
+                <input class="admin-input" type="number" min="0" step="1" data-field="quota" />
+              </label>
+              <label class="manage-field">
+                <span class="admin-label" data-i18n="manage.fieldCategory">分类</span>
+                <select class="admin-input" data-field="category"></select>
+              </label>
+              <label class="manage-field">
+                <span class="admin-label" data-i18n="manage.fieldImage">图片地址（可留空）</span>
+                <input class="admin-input" type="text" data-field="image" placeholder="assets/images/menu/…" />
+              </label>
+            </div>
+            <div class="manage-form-actions">
+              <button class="btn btn-ghost btn-small" type="button" data-slot="menu-cancel" data-i18n="manage.cancel" hidden>取消</button>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="menu-clear" data-i18n="manage.clearForm">清空表单</button>
+              <button class="btn btn-primary btn-small" type="submit" data-i18n="manage.save">保存</button>
+            </div>
+          </form>
+
+          <ul class="manage-list" data-slot="menu-list"></ul>
+        </section>
+
+        <!-- 座位与人数 -->
+        <section class="manage-panel panel" id="seats" data-panel="seats" aria-labelledby="manage-seats-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-seats-title" data-i18n="manage.seatsTitle">座位与人数</h1>
+              <p class="manage-hint" data-i18n="manage.seatsHint">点座位卡切换「有人 / 空闲」，首页「此刻的店」实时同步。</p>
+            </div>
+            <div class="manage-head-actions">
+              <button class="btn btn-ghost btn-small" type="button" data-slot="seats-free" data-i18n="manage.allFree">全部空闲</button>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="seats-taken" data-i18n="manage.allTaken">全部有人</button>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="seats-reset" data-i18n="manage.resetSeats">恢复默认座位</button>
+            </div>
+          </header>
+
+          <div class="manage-seat-grid" data-slot="seat-grid"></div>
+
+          <div class="manage-people-row">
+            <span class="manage-people-label" data-i18n="manage.people">到店人数</span>
+            <div class="people-stepper" data-slot="manage-people"></div>
+          </div>
+        </section>
+
+        <!-- 活动 -->
+        <section class="manage-panel panel" id="events" data-panel="events" aria-labelledby="manage-events-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-events-title" data-i18n="manage.eventsTitle">活动</h1>
+              <p class="manage-hint" data-i18n="manage.eventsHint">添加或删除活动，首页「活动」区立即更新。</p>
+            </div>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="events-reset" data-i18n="manage.restoreEvents">恢复默认活动</button>
+          </header>
+
+          <form class="manage-form" data-slot="event-form" novalidate>
+            <h2 class="manage-subtitle" data-i18n="manage.addEvent">添加活动</h2>
+            <p class="admin-label" data-i18n="manage.fieldEventTitle">标题（中 / EN / IT）</p>
+            <div class="manage-grid3">
+              <input class="admin-input" type="text" data-field="tzh" placeholder="中文" aria-label="中文标题" />
+              <input class="admin-input" type="text" data-field="ten" placeholder="EN" aria-label="English title" />
+              <input class="admin-input" type="text" data-field="tit" placeholder="IT" aria-label="Titolo italiano" />
+            </div>
+            <p class="admin-label" data-i18n="manage.fieldEventWhen">时间（中 / EN / IT）</p>
+            <div class="manage-grid3">
+              <input class="admin-input" type="text" data-field="wzh" placeholder="例如：每周五 18:00–20:00" aria-label="中文时间" />
+              <input class="admin-input" type="text" data-field="wen" placeholder="EN" aria-label="English time" />
+              <input class="admin-input" type="text" data-field="wit" placeholder="IT" aria-label="Orario italiano" />
+            </div>
+            <p class="admin-label" data-i18n="manage.fieldEventDesc">描述（中 / EN / IT）</p>
+            <div class="manage-grid3">
+              <input class="admin-input" type="text" data-field="ezh" placeholder="中文" aria-label="中文描述" />
+              <input class="admin-input" type="text" data-field="een" placeholder="EN" aria-label="English description" />
+              <input class="admin-input" type="text" data-field="eit" placeholder="IT" aria-label="Descrizione italiana" />
+            </div>
+            <div class="manage-form-actions">
+              <label class="manage-check">
+                <input type="checkbox" data-field="isNew" />
+                <span data-i18n="manage.eventNew">标为新活动</span>
+              </label>
+              <button class="btn btn-primary btn-small" type="submit" data-i18n="manage.save">保存</button>
+            </div>
+          </form>
+
+          <ul class="manage-list" data-slot="event-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <p class="manage-toast" data-slot="toast" role="status" hidden></p>
+
+    <script type="module" src="src/ui/manage.js"></script>
+  </body>
+</html>

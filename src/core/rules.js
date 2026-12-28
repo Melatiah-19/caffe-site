@@ -8,6 +8,7 @@
 //   unavailableToday -> menu.unavailableToday 今日无
 
 import clock from './clock.js';
+import store from './store.js';
 import { rngFor } from './seed.js';
 
 export const STATES = {
@@ -77,6 +78,13 @@ export function windowInfo(item, date = clock.now()) {
  * 一个品项此刻的状态
  * @returns {{ code: string, quotaLeft: number|null, window: object|null }}
  */
+/** 店主今日改过的备货（只认今天的操作） */
+function ownerStockOverride(itemId, date = clock.now()) {
+  const v = store.get('ownerStock', null);
+  if (!v || v.day !== clock.dateKey(date) || !v.map) return null;
+  return v.map[itemId] || null;
+}
+
 export function itemState(item, date = clock.now()) {
   const left = quotaLeft(item, date);
   const win = windowInfo(item, date);
@@ -92,6 +100,16 @@ export function itemState(item, date = clock.now()) {
   }
   if (win && win.after) {
     return { code: STATES.UNAVAILABLE, quotaLeft: left, window: win };
+  }
+  // 店主今日手动改过的备货优先于当日种子
+  const ov = ownerStockOverride(item.id, date);
+  if (ov === 'soldOut') {
+    return { code: STATES.SOLD_OUT, quotaLeft: 0, window: win, owner: true };
+  }
+  if (ov === 'available') {
+    const floor = Math.max(1, lowStockThreshold(item.quota) + 1);
+    const q = item.quota == null ? null : Math.max(left || 0, floor);
+    return { code: STATES.AVAILABLE, quotaLeft: q, window: win, owner: true };
   }
   if (left === 0) {
     return { code: STATES.SOLD_OUT, quotaLeft: 0, window: win };

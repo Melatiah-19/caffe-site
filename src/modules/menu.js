@@ -7,8 +7,24 @@ import { itemState } from '../core/rules.js';
 let memo = null;
 
 /** 加载菜单（优先网络，失败时用快照；都没有则抛错，由界面显示 moduleFail） */
+function inlineMenu() {
+  if (typeof document === 'undefined') return null;
+  const node = document.getElementById('menu-data');
+  if (!node) return null;
+  try {
+    return JSON.parse(node.textContent);
+  } catch {
+    return null;
+  }
+}
+
 export async function loadMenu() {
   if (memo) return memo;
+  const inline = inlineMenu();
+  if (inline) {
+    memo = inline;
+    return memo;
+  }
   const url = new URL('../../data/menu.json', import.meta.url);
   const res = await fetchWithCache(url, { name: 'menu' });
   if (!res.data) throw new Error('menu.json 无法加载，且没有可用快照');

@@ -83,10 +83,12 @@ const DICT = {
   }
 };
 
+// 根目录 404.html 与 errors/*.html 共用同一份脚本：按当前路径决定回首页的相对路径
+const ROOT = /\/errors\//.test(location.pathname) ? '../' : '';
 const ACTIONS = {
-  notFound: { primaryHref: '../index.html', retry: false },
-  offline: { primaryHref: '../index.html', retry: true },
-  busy: { primaryHref: '../index.html#menu', retry: true }
+  notFound: { primaryHref: `${ROOT}index.html`, retry: false },
+  offline: { primaryHref: `${ROOT}index.html`, retry: true },
+  busy: { primaryHref: `${ROOT}index.html#menu`, retry: true }
 };
 
 const VALID = ['zh', 'en', 'it'];

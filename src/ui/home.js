@@ -11,8 +11,18 @@ import { formatPrice } from '../core/price.js';
 import { loadMenu, sortedCategories, itemById, itemsIn } from '../modules/menu.js';
 import { addToTicket, qtyOf, ticketCount, totalCny } from '../modules/ticket.js';
 import { seats, peopleCount, waitMinutes, queue } from '../modules/now.js';
+import {
+  currentRole,
+  ROLE_TTL_MS,
+  loginOwner,
+  logoutOwner,
+  roleExpiresAt,
+  effectiveMenu,
+  effectiveEvents
+} from '../modules/owner.js';
 import { loadStories, loadEvents } from '../modules/content.js';
 import place from '../../config/place.js';
+import roles from '../../config/roles.js';
 import hours from '../../config/hours.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -64,7 +74,32 @@ const el = {
   visitMap: $('[data-slot="visit-map"]'),
   visitCopy: $('[data-slot="visit-copy"]'),
   hoursList: $('[data-slot="hours"]'),
-  eventsList: $('[data-slot="events"]')
+  eventsList: $('[data-slot="events"]'),
+  lensRole: $('[data-slot="lens-role"]'),
+  lensIdentity: $('[data-slot="lens-identity"]'),
+  lensTime: $('[data-slot="lens-time"]'),
+  lensHint: $('[data-slot="lens-hint"]'),
+  lensPick: $('[data-slot="lens-pick"]'),
+  brandBtn: $('[data-slot="brand-btn"]'),
+  brandDrop: $('[data-slot="brand-drop"]'),
+  optGuest: $('[data-role-option="guest"]'),
+  optOwner: $('[data-role-option="owner"]'),
+  brandDropNow: $('[data-slot="brand-drop-now"]'),
+  ownerPanel: $('[data-slot="owner-panel"]'),
+  ownerStats: $('[data-slot="owner-stats"]'),
+  ownerLow: $('[data-slot="owner-low"]'),
+  ownerSold: $('[data-slot="owner-sold"]'),
+  ownerItems: $('[data-slot="owner-items"]'),
+  ownerQueue: $('[data-slot="owner-queue"]'),
+  ownerReset: $('[data-slot="owner-reset"]'),
+  ownerPeople: $('[data-slot="owner-people"]'),
+  ownerSession: $('[data-slot="owner-session"]'),
+  ownerLogout: $('[data-slot="owner-logout"]'),
+  adminDialog: $('[data-slot="admin-dialog"]'),
+  adminForm: $('[data-slot="admin-form"]'),
+  adminInput: $('[data-slot="admin-input"]'),
+  adminError: $('[data-slot="admin-error"]'),
+  adminCancel: $('[data-slot="admin-cancel"]')
 };
 
 const nameIn = (obj, lang) => (typeof obj === 'string' ? obj : (obj && (obj[lang] || obj.zh)) || '');
@@ -176,7 +211,7 @@ function selectCategory(id, { save = true } = {}) {
 }
 
 /* ---------- 品项卡片 ---------- */
-function cardHtml(item, s, lang) {
+function cardHtml(item, s, lang, idx = 99) {
   const name = nameIn(item.name, lang);
   const desc = nameIn(item.desc, lang);
   const alt = (item.imageAlt && (item.imageAlt[lang] || item.imageAlt.zh)) || name;
@@ -194,9 +229,18 @@ function cardHtml(item, s, lang) {
     : '';
   const fav = isFav(item.id);
   const inTicket = qtyOf(item.id);
+  const inMenuDir = /^assets\/images\/menu\/[^/]+\.webp$/.test(item.image || '');
+  const small = inMenuDir ? item.image.replace('/menu/', '/menu/s/') : '';
+  const mid = inMenuDir ? item.image.replace('/menu/', '/menu/m/') : '';
+  const srcset = inMenuDir
+    ? ` srcset="${esc(small)} 400w, ${esc(mid)} 720w, ${esc(item.image)} 800w" sizes="(max-width: 640px) 92vw, (max-width: 1100px) 45vw, 280px"`
+    : '';
+  const eager = idx < 4;
   return `<article class="card" data-id="${esc(item.id)}" data-state="${esc(s.code)}" tabindex="0" aria-label="${esc(name)}">
       <div class="card-art">
-        <img src="${esc(item.image)}" alt="${esc(alt)}" loading="lazy" width="800" height="800" />
+        <img src="${esc(item.image)}"${srcset} alt="${esc(alt)}" loading="${eager ? 'eager' : 'lazy'}"${
+          idx === 0 ? ' fetchpriority="high"' : ''
+        } width="800" height="800" />
         <span class="state-badge">${esc(t(stateLabelKey(s.code), null, lang))}</span>
       </div>
       <div class="card-body">
@@ -231,7 +275,7 @@ function renderCards() {
     el.cards.innerHTML = `<p class="menu-state">${esc(t('menu.empty', null, lang))}</p>`;
     return;
   }
-  el.cards.innerHTML = entries.map(({ item, state }) => cardHtml(item, state, lang)).join('');
+  el.cards.innerHTML = entries.map(({ item, state }, i) => cardHtml(item, state, lang, i)).join('');
 }
 
 /* ---------- 交互 ---------- */
@@ -597,6 +641,319 @@ function renderEvents() {
     .join('');
 }
 
+
+/* ---------- 视角：顾客 / 店主 × 身份（烘焙度）× 时段 ---------- */
+
+/* ---------- 店主：今日备货 + 队列控制 ---------- */
+function ownerStockMap() {
+  const v = store.get('ownerStock', null);
+  if (!v || v.day !== clock.dateKey() || !v.map) return {};
+  return { ...v.map };
+}
+
+function saveOwnerStock(map) {
+  store.set('ownerStock', { day: clock.dateKey(), map });
+}
+
+function ownerQueueState() {
+  const v = store.get('ownerQueue', null);
+  if (!v || v.day !== clock.dateKey()) return { done: 0, step: null };
+  return { done: Number(v.done) || 0, step: v.step == null ? null : Number(v.step) };
+}
+
+function saveOwnerQueue(state) {
+  store.set('ownerQueue', { day: clock.dateKey(), done: state.done || 0, step: state.step == null ? null : state.step });
+}
+
+/* ---------- 店主：刷新带覆盖的菜单 / 活动 ---------- */
+async function refreshMenu() {
+  ui.menu = effectiveMenu(await loadMenu());
+}
+
+async function refreshEvents() {
+  ui.events = effectiveEvents(await loadEvents());
+}
+
+function renderOwnerPanel(role) {
+  if (!el.ownerPanel) return;
+  if (role !== 'owner' || !ui.menu) {
+    el.ownerPanel.hidden = true;
+    return;
+  }
+  const lang = getLang();
+  const sep = lang === 'zh' ? '、' : ', ';
+  const colon = lang === 'zh' ? '：' : ': ';
+  const now = clock.now();
+  const list = itemsIn(ui.menu, 'all', now);
+  const counts = { available: 0, lowStock: 0, soldOut: 0, notYet: 0, unavailableToday: 0 };
+  const lows = [];
+  const solds = [];
+  list.forEach(({ item, state }) => {
+    counts[state.code] = (counts[state.code] || 0) + 1;
+    const nm = nameIn(item.name, lang);
+    if (state.code === 'lowStock') lows.push(`${nm} (${t('menu.quotaLeft', { n: state.quotaLeft }, lang)})`);
+    if (state.code === 'soldOut') solds.push(nm);
+  });
+
+  const statKeys = [
+    ['available', 'menu.available'],
+    ['lowStock', 'menu.lowStock'],
+    ['soldOut', 'menu.soldOut'],
+    ['notYet', 'menu.notYet'],
+    ['unavailableToday', 'menu.unavailableToday']
+  ];
+  el.ownerStats.innerHTML = statKeys
+    .map(
+      ([code, labelKey]) =>
+        `<div class="qstat"><span class="qstat-label">${esc(t(labelKey, null, lang))}</span><strong>${counts[code] || 0}</strong></div>`
+    )
+    .join('');
+  el.ownerLow.textContent = `${t('menu.lowStock', null, lang)}${colon}${lows.length ? lows.join(sep) : '—'}`;
+  el.ownerSold.textContent = `${t('menu.soldOut', null, lang)}${colon}${solds.length ? solds.join(sep) : '—'}`;
+
+  // 今日备货：每项一行，可改内容 / 标为售罄 / 恢复供应
+  if (el.ownerItems) {
+    const stock = ownerStockMap();
+    el.ownerItems.innerHTML = list
+      .map(({ item, state }) => {
+        const sold = state.code === 'soldOut';
+        const edited = Object.prototype.hasOwnProperty.call(stock, item.id);
+        const label = sold ? t('owner.restore', null, lang) : t('owner.markSoldOut', null, lang);
+        const act = sold ? 'restore' : 'soldout';
+        return `<li class="owner-item${edited ? ' is-edited' : ''}">
+          <span class="owner-item-name">${esc(nameIn(item.name, lang))}</span>
+          <span class="owner-item-state" data-state="${esc(state.code)}">${esc(t(stateLabelKey(state.code), null, lang))}</span>
+          <button class="btn btn-ghost btn-small owner-item-btn" type="button" data-owner-stock="${esc(item.id)}" data-owner-act="${act}">${esc(label)}</button>
+        </li>`;
+      })
+      .join('');
+  }
+
+  // 制作队列：店主可以推进一步或完成出杯
+  if (el.ownerQueue) {
+    const q = queue(now);
+    if (!q.ahead) {
+      el.ownerQueue.innerHTML = `<p class="owner-queue-empty">${esc(t('owner.queueEmpty', null, lang))}</p>`;
+    } else {
+      const idx = Math.max(0, q.steps.indexOf(q.step));
+      const last = idx >= q.steps.length - 1;
+      const chips = q.steps
+        .map(
+          (st, k) =>
+            `<li class="step${k === idx ? ' is-current' : k < idx ? ' is-done' : ''}"><span class="step-dot" aria-hidden="true"></span>${esc(
+              t(`queue.${st}`, null, lang)
+            )}</li>`
+        )
+        .join('');
+      el.ownerQueue.innerHTML = `<p class="owner-queue-line">
+          <span>${esc(t('queue.ticketNo', null, lang))} <strong>${esc(q.no)}</strong></span>
+          <span>${esc(t('queue.ahead', null, lang))} <strong>${q.ahead}</strong></span>
+        </p>
+        <ol class="steps">${chips}</ol>
+        <button class="btn btn-primary btn-small owner-queue-btn" type="button" data-owner-qact="advance">${esc(
+          t(last ? 'owner.finish' : 'owner.nextStep', null, lang)
+        )}</button>`;
+    }
+  }
+
+  // 到店人数：− / ＋ 调整此刻在店人数
+  if (el.ownerPeople) {
+    const people = peopleCount(now);
+    el.ownerPeople.innerHTML = `<button class="people-btn" type="button" data-people-step="-1" aria-label="−">−</button>
+      <strong class="people-val">${people}</strong>
+      <button class="people-btn" type="button" data-people-step="1" aria-label="＋">＋</button>`;
+  }
+
+  // 会话提示
+  if (el.ownerSession) {
+    const end = roleExpiresAt() || new Date(now.getTime() + ROLE_TTL_MS);
+    el.ownerSession.textContent = t('owner.session', { time: clock.formatHM(end) }, lang);
+  }
+
+  el.ownerPanel.hidden = false;
+}
+
+function renderLens() {
+  if (!el.lensRole) return;
+  const lang = getLang();
+  const role = currentRole();
+  const now = clock.now();
+  const p = clock.period(now);
+  const visits = store.get(KEYS.visits, null);
+  const count = visits && visits.count ? visits.count : 1;
+  const identityKey = count >= 5 ? 'mine.neighbor' : count >= 2 ? 'mine.regular' : 'mine.guest';
+
+  el.lensRole.textContent = t(role === 'owner' ? 'view.owner' : 'view.guest', null, lang);
+  el.lensRole.dataset.role = role;
+  el.lensIdentity.textContent = t(identityKey, null, lang);
+  el.lensTime.textContent = p ? t(`period.${p.key}`, null, lang) : t('status.closed', null, lang);
+
+  let hintKey = 'view.hintGuest';
+  if (role === 'owner') hintKey = 'view.ownerHint';
+  else if (count >= 5) hintKey = 'view.hintNeighbor';
+  else if (count >= 2) hintKey = 'view.hintRegular';
+  el.lensHint.textContent = t(hintKey, null, lang);
+
+  el.lensPick.textContent = t(p ? `pick.${p.key}` : 'pick.closed', null, lang);
+
+  $$('.owner-jump').forEach((a) => {
+    a.hidden = role !== 'owner';
+  });
+  if (el.optGuest) el.optGuest.setAttribute('aria-checked', String(role === 'guest'));
+  if (el.optOwner) el.optOwner.setAttribute('aria-checked', String(role === 'owner'));
+  if (el.brandDropNow) el.brandDropNow.textContent = `${t(identityKey, null, lang)} · ${el.lensTime.textContent}`;
+  if (typeof document !== 'undefined') document.documentElement.dataset.role = role;
+
+  renderOwnerPanel(role);
+}
+
+function setBrandDrop(open) {
+  if (!el.brandDrop || !el.brandBtn) return;
+  el.brandDrop.hidden = !open;
+  el.brandBtn.setAttribute('aria-expanded', String(open));
+}
+
+function bindLens() {
+  if (!el.brandBtn || !el.brandDrop) return;
+  const ownerAccount = String((roles && roles.owner && roles.owner.account) || '').trim().toLowerCase();
+
+  // 左上角 CAFFÈ：点击展开视角选项
+  el.brandBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setBrandDrop(el.brandDrop.hidden);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (el.brandDrop.hidden) return;
+    if (!e.target.closest('.brand-menu')) setBrandDrop(false);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && el.brandDrop && !el.brandDrop.hidden) {
+      setBrandDrop(false);
+      el.brandBtn.focus();
+    }
+  });
+
+  function openAdmin() {
+    if (el.adminError) el.adminError.hidden = true;
+    if (el.adminInput) el.adminInput.value = '';
+    if (el.adminDialog && typeof el.adminDialog.showModal === 'function') el.adminDialog.showModal();
+    else if (el.adminDialog) el.adminDialog.setAttribute('open', '');
+    setTimeout(() => {
+      if (el.adminInput) el.adminInput.focus();
+    }, 30);
+  }
+
+  if (el.optGuest) {
+    el.optGuest.addEventListener('click', () => {
+      setBrandDrop(false);
+      if (currentRole() === 'owner') {
+        logoutOwner();
+        renderLens();
+      }
+    });
+  }
+
+  if (el.optOwner) {
+    el.optOwner.addEventListener('click', () => {
+      setBrandDrop(false);
+      if (currentRole() === 'owner') return;
+      openAdmin();
+    });
+  }
+
+  if (el.adminCancel) {
+    el.adminCancel.addEventListener('click', () => {
+      if (!el.adminDialog) return;
+      if (typeof el.adminDialog.close === 'function') el.adminDialog.close();
+      else el.adminDialog.removeAttribute('open');
+    });
+  }
+
+  if (el.adminForm) {
+    el.adminForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = String((el.adminInput && el.adminInput.value) || '').trim().toLowerCase();
+      if (val && val === ownerAccount) {
+        loginOwner();
+        if (el.adminDialog && typeof el.adminDialog.close === 'function') el.adminDialog.close();
+        renderLens();
+        // 「跳转」：进入店主视角后滚到今日盘点
+        const nowSec = document.getElementById('now');
+        if (nowSec && typeof nowSec.scrollIntoView === 'function') {
+          nowSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      } else {
+        if (el.adminError) {
+          el.adminError.hidden = false;
+          el.adminError.textContent = t('admin.wrong');
+        }
+        if (el.adminInput) el.adminInput.focus();
+      }
+    });
+  }
+}
+
+function bindOwner() {
+  if (!el.ownerPanel) return;
+  el.ownerPanel.addEventListener('click', (e) => {
+    const stepBtn = e.target.closest('[data-people-step]');
+    if (stepBtn) {
+      const cur = peopleCount(clock.now());
+      const next = Math.min(8, Math.max(0, cur + Number(stepBtn.dataset.peopleStep || 0)));
+      store.set('ownerPeople', { day: clock.dateKey(), count: next });
+      renderNow();
+      renderOwnerPanel(currentRole());
+      return;
+    }
+    const stockBtn = e.target.closest('[data-owner-stock]');
+    if (stockBtn) {
+      const id = stockBtn.dataset.ownerStock;
+      const act = stockBtn.dataset.ownerAct;
+      const map = ownerStockMap();
+      map[id] = act === 'restore' ? 'available' : 'soldOut';
+      saveOwnerStock(map);
+      renderCards();
+      renderOwnerPanel(currentRole());
+      return;
+    }
+
+    const qBtn = e.target.closest('[data-owner-qact]');
+    if (qBtn) {
+      const q = queue(clock.now());
+      const st = ownerQueueState();
+      const idx = Math.max(0, q.steps.indexOf(q.step));
+      if (idx >= q.steps.length - 1) saveOwnerQueue({ done: st.done + 1, step: 0 });
+      else saveOwnerQueue({ done: st.done, step: idx + 1 });
+      renderNow();
+      renderLens();
+      renderOwnerPanel(currentRole());
+      return;
+    }
+
+    if (e.target.closest('[data-slot="owner-reset"]')) {
+      store.remove('ownerStock');
+      store.remove('ownerQueue');
+      store.remove('ownerPeople');
+      store.remove('ownerSeats');
+      renderCards();
+      renderNow();
+      renderLens();
+      renderOwnerPanel(currentRole());
+      return;
+    }
+
+    if (e.target.closest('[data-slot="owner-logout"]')) {
+      logoutOwner();
+      renderCards();
+      renderNow();
+      renderLens();
+      return;
+    }
+  });
+}
+
 function bindEvents() {
   // 语言切换
   $$('[data-set-lang]').forEach((b) =>
@@ -718,6 +1075,7 @@ function bindEvents() {
     renderVisit();
     renderStory();
     renderEvents();
+    renderLens();
     if (ui.menu) {
       renderWelcome();
       renderTabs();
@@ -729,6 +1087,8 @@ function bindEvents() {
 
 /* ---------- 启动 ---------- */
 async function init() {
+  // 菜单先发请求，与 i18n / 主题初始化并行，让首屏卡片尽早出现
+  const menuP = loadMenu().catch(() => null);
   await initI18n();
   initAtmosphere();
   initTypeface();
@@ -740,27 +1100,64 @@ async function init() {
   renderNow();
   renderVisit();
   renderMine();
+  renderLens();
   bindEvents();
   bindClear();
+  bindLens();
+  bindOwner();
+
+  // 另一个标签页里改了管理台 → 首页实时跟上
+  window.addEventListener('storage', (e) => {
+    if (!e.key || !e.key.startsWith('cafe.v1.')) return;
+    if (e.key === 'cafe.v1.role' || e.key === 'cafe.v1.roleAt') {
+      renderLens();
+      return;
+    }
+    if (e.key === 'cafe.v1.ownerMenu' || e.key === 'cafe.v1.ownerStock') {
+      refreshMenu().then(() => {
+        if (!ui.menu) return;
+        renderWelcome();
+        renderTabs();
+        renderCards();
+        renderMine();
+        renderLens();
+      });
+      return;
+    }
+    if (e.key === 'cafe.v1.ownerEvents') {
+      refreshEvents().then(() => renderEvents());
+      return;
+    }
+    if (e.key === 'cafe.v1.ownerSeats' || e.key === 'cafe.v1.ownerPeople' || e.key === 'cafe.v1.ownerQueue') {
+      renderNow();
+      renderLens();
+    }
+  });
 
   try {
-    ui.menu = await loadMenu();
+    const baseMenu = await menuP;
+    if (!baseMenu) throw new Error('menu unavailable');
+    ui.menu = effectiveMenu(baseMenu);
     el.loading.hidden = true;
     renderWelcome();
     renderTabs();
     renderCards();
     renderMine();
+    renderLens();
   } catch (err) {
-    el.loading.hidden = true;
-    el.error.hidden = false;
-    el.error.textContent = t('error.moduleFail');
+    // 没有数据也没有快照：交给「此刻客人有点多」错误页兜底
+    const busy = new URL('errors/busy.html', document.baseURI);
+    busy.searchParams.set('sec', '20');
+    busy.searchParams.set('lang', getLang());
+    location.assign(busy.href);
+    return;
   }
 
   // 故事与活动（失败不阻塞页面，显示占位提示）
   try {
     const [stories, events] = await Promise.all([loadStories(), loadEvents()]);
     ui.stories = stories;
-    ui.events = events;
+    ui.events = effectiveEvents(events);
   } catch (err) {
     ui.stories = null;
     ui.events = null;
@@ -776,7 +1173,16 @@ async function init() {
   setInterval(() => {
     if (ui.menu) renderCards();
     renderMine();
+    renderLens();
   }, 60000);
 }
+
+// 断网时直接切到离线错误页（离线页会展示上次的快照）
+window.addEventListener('offline', () => {
+  if (/\/errors\//.test(location.pathname)) return;
+  const off = new URL('errors/offline.html', document.baseURI);
+  off.searchParams.set('lang', getLang());
+  location.assign(off.href);
+});
 
 init();

@@ -40,9 +40,23 @@ export function dictUrl(lang) {
   return new URL(`../../data/i18n/${lang}.json`, import.meta.url);
 }
 
+/** 页面内联的词典（index.html 里的 <script id="i18n-xx" type="application/json">） */
+function inlineDict(lang) {
+  if (typeof document === 'undefined') return null;
+  const node = document.getElementById(`i18n-${lang}`);
+  if (!node) return null;
+  try {
+    return JSON.parse(node.textContent);
+  } catch {
+    return null;
+  }
+}
+
 /** 加载某语言词典（已加载则直接用缓存） */
 export async function load(lang = current) {
   if (dicts.has(lang)) return dicts.get(lang);
+  const inline = inlineDict(lang);
+  if (inline) return register(lang, inline);
   const res = await fetch(dictUrl(lang));
   if (!res.ok) throw new Error(`i18n: 无法加载 ${lang}.json（HTTP ${res.status}）`);
   const dict = await res.json();
@@ -61,10 +75,41 @@ export function interpolate(tpl, vars) {
  * @param {object} [vars] 占位符，例如 { n: 3 }
  * @param {string} [lang] 默认当前语言
  */
+function textOverrides() {
+  const ov = store.get('ownerText', null);
+  return ov && typeof ov === 'object' ? ov : null;
+}
+
 export function t(key, vars, lang = current) {
-  const msg = dicts.get(lang)?.[key] ?? dicts.get(DEFAULT_LANG)?.[key];
+  const ov = textOverrides();
+  const custom = ov && ov[lang] && typeof ov[lang][key] === 'string' ? ov[lang][key] : null;
+  const msg = custom ?? dicts.get(lang)?.[key] ?? dicts.get(DEFAULT_LANG)?.[key];
   if (msg == null) return key;
   return interpolate(msg, vars);
+}
+
+/** 店主改页面文字：value 为空或与原文相同则删除覆盖 */
+export function setTextOverride(key, value, lang = current) {
+  const ov = textOverrides() ? { ...textOverrides() } : {};
+  const mine = { ...(ov[lang] || {}) };
+  const base = dicts.get(lang)?.[key] ?? dicts.get(DEFAULT_LANG)?.[key];
+  const txt = value == null ? '' : String(value).trim();
+  if (!txt || txt === base) delete mine[key];
+  else mine[key] = txt;
+  if (Object.keys(mine).length) ov[lang] = mine;
+  else delete ov[lang];
+  if (Object.keys(ov).length) store.set('ownerText', ov);
+  else store.remove('ownerText');
+  return txt;
+}
+
+export function clearTextOverrides() {
+  store.remove('ownerText');
+}
+
+export function hasTextOverride(key, lang = current) {
+  const ov = textOverrides();
+  return !!(ov && ov[lang] && typeof ov[lang][key] === 'string');
 }
 
 export function getLang() {
@@ -135,6 +180,8 @@ export async function setLang(lang, { root } = {}) {
     document.dispatchEvent(
       new CustomEvent('cafe:langchange', { detail: { lang, prev, currency: defaultCurrency(lang) } })
     );
+    // 首次渲染完成前页面保持不可见（防语言切换造成的布局抖动）
+    document.documentElement.classList.remove('i18n-pending');
   }
   return lang;
 }

@@ -18,6 +18,11 @@ export const KEYS = {
   ticket: 'ticket',        // { items, createdAt }
   identity: 'identity',    // { type, name, since }
   eventsSeen: 'eventsSeen',// [eventId]
+  ownerStock: 'ownerStock',// 店主改过的今日备货：{ day, map: { [itemId]: 'soldOut'|'available' } }
+  ownerQueue: 'ownerQueue',// 店主推进的队列：{ day, done, step }
+  ownerPeople: 'ownerPeople',// 店主改的在店人数：{ day, count }
+  ownerMenu: 'ownerMenu',  // 店主改过的商品内容：{ [itemId]: { name:{lang:txt}, desc:{lang:txt}, price, quota } }
+  ownerText: 'ownerText',  // 店主改过的页面文字：{ [lang]: { [i18nKey]: txt } }
   snapshot: (name) => `cache.${name}`
 };
 

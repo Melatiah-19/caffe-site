@@ -11,6 +11,7 @@ import { formatPrice } from '../core/price.js';
 import { loadMenu, sortedCategories, itemById, itemsIn } from '../modules/menu.js';
 import { addToTicket, qtyOf, ticketCount, totalCny } from '../modules/ticket.js';
 import { seats, peopleCount, waitMinutes, queue } from '../modules/now.js';
+import { addBooking, getBookings, todayISO } from '../modules/booking.js';
 import {
   currentRole,
   ROLE_TTL_MS,
@@ -99,7 +100,19 @@ const el = {
   adminForm: $('[data-slot="admin-form"]'),
   adminInput: $('[data-slot="admin-input"]'),
   adminError: $('[data-slot="admin-error"]'),
-  adminCancel: $('[data-slot="admin-cancel"]')
+  adminCancel: $('[data-slot="admin-cancel"]'),
+
+  bookOpen: $('[data-slot="book-open"]'),
+  bookDialog: $('[data-slot="book-dialog"]'),
+  bookForm: $('[data-slot="book-form"]'),
+  bookSeat: $('[data-slot="book-seat"]'),
+  bookDate: $('[data-slot="book-date"]'),
+  bookTime: $('[data-slot="book-time"]'),
+  bookLen: $('[data-slot="book-len"]'),
+  bookName: $('[data-slot="book-name"]'),
+  bookError: $('[data-slot="book-error"]'),
+  bookCancel: $('[data-slot="book-cancel"]'),
+  bookNote: $('[data-slot="book-note"]')
 };
 
 const nameIn = (obj, lang) => (typeof obj === 'string' ? obj : (obj && (obj[lang] || obj.zh)) || '');
@@ -369,6 +382,21 @@ function renderNow() {
       </li>`;
     })
     .join('');
+
+  if (el.bookNote) {
+    const todays = getBookings().filter((b) => b.date === todayISO(now));
+    if (todays.length) {
+      el.bookNote.hidden = false;
+      el.bookNote.textContent = t('seat.bookList', {
+        list: todays
+          .map((b) => `${String(Number(b.seatId.slice(1))).padStart(2, '0')} ${b.from}–${b.to}`)
+          .join(lang === 'zh' ? '，' : ', ')
+      }, lang);
+    } else {
+      el.bookNote.hidden = true;
+      el.bookNote.textContent = '';
+    }
+  }
 
   const q = queue(now);
   el.queueNo.textContent = q.no;
@@ -895,6 +923,81 @@ function bindLens() {
   }
 }
 
+/* ---------- 弹窗开关 ---------- */
+function showDialog(d) {
+  if (!d) return;
+  if (typeof d.showModal === 'function') d.showModal();
+  else d.setAttribute('open', '');
+}
+
+function closeDialog(d) {
+  if (!d) return;
+  if (typeof d.close === 'function') d.close();
+  else d.removeAttribute('open');
+}
+
+/* ---------- 座位时间预约 ---------- */
+const pad2n = (n) => String(n).padStart(2, '0');
+
+function openBookDialog() {
+  if (!el.bookDialog) return;
+  const now = clock.now();
+  const lang = getLang();
+  const list = seats(now);
+  if (el.bookSeat) {
+    el.bookSeat.innerHTML = list
+      .map((s) => `<option value="${s.id}">${String(s.no).padStart(2, '0')} · ${esc(t(`seat.${s.code}`, null, lang))}</option>`)
+      .join('');
+  }
+  const dh = clock.hoursOfDay(now);
+  const openM = clock.toMinutes(dh.open);
+  const closeM = clock.toMinutes(dh.close);
+  let day = todayISO(now);
+  let slot = Math.ceil((clock.minutesOfDay(now) + 1) / 30) * 30;
+  if (slot < openM) slot = openM;
+  if (slot + 60 > closeM) {
+    const tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 10, 0, 0);
+    day = todayISO(tm);
+    slot = clock.toMinutes(clock.hoursOfDay(tm).open);
+  }
+  if (el.bookDate) {
+    el.bookDate.value = day;
+    el.bookDate.min = todayISO(now);
+  }
+  if (el.bookTime) el.bookTime.value = `${pad2n(Math.floor(slot / 60))}:${pad2n(slot % 60)}`;
+  if (el.bookName) el.bookName.value = '';
+  if (el.bookError) el.bookError.hidden = true;
+  showDialog(el.bookDialog);
+}
+
+function bindBook() {
+  if (el.bookOpen) el.bookOpen.addEventListener('click', openBookDialog);
+  if (el.bookCancel) el.bookCancel.addEventListener('click', () => closeDialog(el.bookDialog));
+  if (el.bookForm) {
+    el.bookForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = addBooking({
+        seatId: el.bookSeat ? el.bookSeat.value : '',
+        date: el.bookDate ? el.bookDate.value : '',
+        from: el.bookTime ? el.bookTime.value : '',
+        minutes: el.bookLen ? Number(el.bookLen.value) : 60,
+        name: el.bookName ? el.bookName.value : ''
+      });
+      if (!res.ok) {
+        const key = res.reason === 'conflict' ? 'seat.bookConflict' : res.reason === 'past' ? 'seat.bookPast' : 'seat.bookInvalid';
+        if (el.bookError) {
+          el.bookError.hidden = false;
+          el.bookError.textContent = t(key);
+        }
+        return;
+      }
+      closeDialog(el.bookDialog);
+      renderNow();
+      renderLens();
+    });
+  }
+}
+
 function bindOwner() {
   if (!el.ownerPanel) return;
   el.ownerPanel.addEventListener('click', (e) => {
@@ -1105,6 +1208,7 @@ async function init() {
   bindClear();
   bindLens();
   bindOwner();
+  bindBook();
 
   // 另一个标签页里改了管理台 → 首页实时跟上
   window.addEventListener('storage', (e) => {

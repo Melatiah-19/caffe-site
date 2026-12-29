@@ -5,6 +5,7 @@ import clock from '../core/clock.js';
 import store from '../core/store.js';
 import { rngFor } from '../core/seed.js';
 import { ownerSeatMap } from './owner.js';
+import { seatBookingToday } from './booking.js';
 
 /** 座位数（8 个：4×2 网格展示） */
 export const SEAT_COUNT = 8;
@@ -49,6 +50,15 @@ export function seats(date = clock.now()) {
       }
     });
   }
+  // 座位时间预约：今天有预约（正在占用或即将到点）→ 已预订，显示开始时间
+  list.forEach((s) => {
+    const b = seatBookingToday(s.id, date);
+    if (b.status === 'active' || b.status === 'upcoming') {
+      s.code = 'reserved';
+      s.note = { time: b.booking.from };
+      s.booking = { id: b.booking.id, from: b.booking.from, to: b.booking.to, name: b.booking.name || '' };
+    }
+  });
   return list;
 }
 

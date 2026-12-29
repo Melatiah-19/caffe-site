@@ -2,13 +2,18 @@
 // 商品增删改 / 座位实时切换 / 到店人数 / 活动增删；数据存在 localStorage，首页会同步。
 
 import clock from '../core/clock.js';
-import store from '../core/store.js';
+import store, { KEYS } from '../core/store.js';
 import { initI18n, setLang, t, getLang, apply as applyI18n, hasDict } from '../core/i18n.js';
 import { loadMenu } from '../modules/menu.js';
 import { loadEvents } from '../modules/content.js';
 import { seats, peopleCount } from '../modules/now.js';
+import { itemState, stateLabelKey } from '../core/rules.js';
+import { formatPrice } from '../core/price.js';
+import { getBookings, removeBooking, todayISO } from '../modules/booking.js';
+import * as atmo from '../core/atmosphere.js';
 import {
   currentRole,
+  roleExpiresAt,
   loginOwner,
   ownerMenuData,
   saveOwnerMenuData,
@@ -52,6 +57,33 @@ const el = {
   eventForm: $('[data-slot="event-form"]'),
   eventList: $('[data-slot="event-list"]'),
   eventsReset: $('[data-slot="events-reset"]'),
+
+  dataStats: $('[data-slot="data-stats"]'),
+  dataOwner: $('[data-slot="data-owner"]'),
+  dataGuest: $('[data-slot="data-guest"]'),
+  dataRefresh: $('[data-slot="data-refresh"]'),
+  exportAll: $('[data-slot="export-all"]'),
+  exportMenu: $('[data-slot="export-menu"]'),
+  exportCsv: $('[data-slot="export-csv"]'),
+  exportMenuCsv: $('[data-slot="export-menu-csv"]'),
+  exportMenuHtml: $('[data-slot="export-menu-html"]'),
+  filterRange: $('[data-slot="filter-range"]'),
+  filterFrom: $('[data-slot="filter-from"]'),
+  filterTo: $('[data-slot="filter-to"]'),
+  filterKeyword: $('[data-slot="filter-keyword"]'),
+  filterClear: $('[data-slot="filter-clear"]'),
+  filterSummary: $('[data-slot="filter-summary"]'),
+  importFile: $('[data-slot="import-file"]'),
+  bookingAdmin: $('[data-slot="booking-admin"]'),
+  dataTicket: $('[data-slot="data-ticket"]'),
+  dataBookings: $('[data-slot="data-bookings"]'),
+  dataMenu: $('[data-slot="data-menu"]'),
+
+  themeForm: $('[data-slot="theme-form"]'),
+  themesList: $('[data-slot="themes-list"]'),
+  themesNow: $('[data-slot="themes-now"]'),
+  themesReset: $('[data-slot="themes-reset"]'),
+  timeNow: $('[data-slot="time-now"]'),
 
   toast: $('[data-slot="toast"]')
 };
@@ -393,7 +425,7 @@ function deleteEvent(id) {
 /* ---------- 标签页与滚动定位 ---------- */
 function activePanel() {
   const hash = (location.hash || '#menu').replace('#', '');
-  return ['menu', 'seats', 'events'].includes(hash) ? hash : 'menu';
+  return ['menu', 'seats', 'events', 'data', 'themes'].includes(hash) ? hash : 'menu';
 }
 
 function focusHash() {
@@ -421,11 +453,842 @@ function bindLang() {
   );
 }
 
+/* ---------- 通用：表格 / CSV ---------- */
+function escText(v) {
+  return String(v == null ? '' : v);
+}
+
+/* ---------- 数据筛选（时间范围 + 关键词） ---------- */
+const dataFilter = { range: 'all', from: '', to: '', keyword: '' };
+
+function isoShift(days) {
+  const base = clock.now();
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + days);
+  return todayISO(d);
+}
+
+function filterBounds() {
+  if (dataFilter.range === 'today') {
+    const td = todayISO(clock.now());
+    return { from: td, to: td };
+  }
+  if (dataFilter.range === '7') return { from: isoShift(-6), to: todayISO(clock.now()) };
+  if (dataFilter.range === '30') return { from: isoShift(-29), to: todayISO(clock.now()) };
+  if (dataFilter.range === 'custom') return { from: dataFilter.from || '', to: dataFilter.to || '' };
+  return null;
+}
+
+function inDateRange(iso) {
+  const b = filterBounds();
+  if (!b) return true;
+  if (!iso) return false;
+  if (b.from && iso < b.from) return false;
+  if (b.to && iso > b.to) return false;
+  return true;
+}
+
+function inTsRange(ts) {
+  if (!ts) return false;
+  return inDateRange(todayISO(new Date(ts)));
+}
+
+function kwMatch(...parts) {
+  const kw = dataFilter.keyword.trim().toLowerCase();
+  if (!kw) return true;
+  return parts
+    .map((x) => String(x == null ? '' : x))
+    .join(' ')
+    .toLowerCase()
+    .includes(kw);
+}
+
+function filterActive() {
+  return dataFilter.range !== 'all' || !!dataFilter.keyword.trim();
+}
+
+function filterParts() {
+  const parts = [];
+  const b = filterBounds();
+  if (b) {
+    if (b.from && b.to) parts.push(b.from === b.to ? b.from : `${b.from} ~ ${b.to}`);
+    else if (b.from) parts.push(`≥ ${b.from}`);
+    else if (b.to) parts.push(`≤ ${b.to}`);
+  }
+  const kw = dataFilter.keyword.trim();
+  if (kw) parts.push(`“${kw}”`);
+  return parts;
+}
+
+function tableHtml(headers, rows, aligns = []) {
+  if (!rows.length) return `<p class="manage-hint">${esc(t('manage.none'))}</p>`;
+  const cls = (i) => (aligns[i] === 'num' ? ' class="is-num"' : '');
+  const head = headers.map((h, i) => `<th${cls(i)}>${esc(h)}</th>`).join('');
+  const body = rows
+    .map((r) => `<tr>${r.map((c, i) => `<td${cls(i)}>${c && c.html ? c.html : esc(escText(c))}</td>`).join('')}</tr>`)
+    .join('');
+  return `<table class="data-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table><p class="data-count">${esc(
+    t('manage.tableRows', { n: rows.length })
+  )}</p>`;
+}
+
+function csvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function csvText(rows) {
+  return `\ufeff${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
+}
+
+function downloadFile(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function fmtTime(ts, lang) {
+  if (!ts) return t('manage.none', null, lang);
+  try {
+    return new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : lang === 'it' ? 'it-IT' : 'en-US', {
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(new Date(ts));
+  } catch {
+    return new Date(ts).toLocaleString();
+  }
+}
+
+function seatNo(seatId) {
+  return String(Number(String(seatId).replace('s', '')) || 0).padStart(2, '0');
+}
+
+/* ---------- 数据源：页面表格与 CSV 共用 ---------- */
+function statEntries(lang) {
+  const visits = store.get(KEYS.visits, null) || {};
+  const favs = store.get(KEYS.favorites, []) || [];
+  const rawTicket = store.get(KEYS.ticket, null);
+  const ticketItems = Array.isArray(rawTicket) ? rawTicket : Array.isArray(rawTicket && rawTicket.items) ? rawTicket.items : [];
+  const log = store.get(KEYS.events, []) || [];
+  const ticketQty = ticketItems.reduce((n, it) => n + (Number(it && it.qty) || 0), 0);
+  let bytes = 0;
+  try {
+    store.keys().forEach((k) => {
+      bytes += (localStorage.getItem(store.PREFIX + k) || '').length;
+    });
+  } catch {
+    /* ignore */
+  }
+  const storageTxt = bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${bytes} B`;
+  const end = roleExpiresAt();
+  const roleTxt = currentRole() === 'owner' ? t('manage.roleSigned', { time: end ? clock.formatHM(end) : '—' }, lang) : t('manage.roleGuest', null, lang);
+  return {
+    visits,
+    favs,
+    ticketItems,
+    log,
+    stats: [
+      [t('manage.statVisits', null, lang), String(visits.count || 0)],
+      [t('manage.statFirst', null, lang), fmtTime(visits.firstAt, lang)],
+      [t('manage.statLast', null, lang), fmtTime(visits.lastAt, lang)],
+      [t('manage.statFavs', null, lang), t('manage.itemsUnit', { n: favs.length }, lang)],
+      [t('manage.statTicket', null, lang), t('manage.itemsUnit', { n: ticketQty }, lang)],
+      [t('manage.statLog', null, lang), t('manage.itemsUnit', { n: log.length }, lang)],
+      [t('manage.statStorage', null, lang), storageTxt],
+      [t('manage.statLang', null, lang), String(store.get(KEYS.lang, getLang()) || getLang()).toUpperCase()],
+      [t('manage.statRole', null, lang), roleTxt]
+    ]
+  };
+}
+
+function ownerEntries(lang) {
+  const stock = store.get('ownerStock', null);
+  const stockN = stock && stock.day === clock.dateKey() && stock.map ? Object.keys(stock.map).length : 0;
+  const qOv = store.get('ownerQueue', null);
+  const qTxt = qOv && qOv.day === clock.dateKey() ? `${qOv.done || 0} / ${qOv.step == null ? '—' : qOv.step}` : t('manage.none', null, lang);
+  const pOv = store.get('ownerPeople', null);
+  const pTxt = pOv && pOv.day === clock.dateKey() ? String(pOv.count) : `${peopleCount(clock.now())} (auto)`;
+  const seatN = Object.keys(ownerSeatMap()).length;
+  const menuOv = ownerMenuData();
+  const evOv = ownerEventsData();
+  const menuTxt = `${menuOv.edits ? Object.keys(menuOv.edits).length : 0} / ${menuOv.removed ? menuOv.removed.length : 0} / ${menuOv.added ? menuOv.added.length : 0}`;
+  const evTxt = `${evOv.removed ? evOv.removed.length : 0} / ${evOv.added ? evOv.added.length : 0}`;
+  return [
+    [t('manage.ownerStockLabel', null, lang), t('manage.itemsUnit', { n: stockN }, lang)],
+    [t('manage.ownerQueueLabel', null, lang), qTxt],
+    [t('manage.ownerPeopleLabel', null, lang), pTxt],
+    [t('manage.ownerSeatsLabel', null, lang), t('manage.itemsUnit', { n: seatN }, lang)],
+    [t('manage.ownerMenuLabel', null, lang), menuTxt],
+    [t('manage.ownerEventsLabel', null, lang), evTxt]
+  ].filter(([a, b]) => kwMatch(a, b));
+}
+
+function guestEntries(lang) {
+  const { favs, ticketItems, log } = statEntries(lang);
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [] };
+  const itemName = (id) => {
+    const it = (menu.items || []).find((x) => x.id === id);
+    return it ? nameIn(it.name, lang) : id;
+  };
+  const seen = store.get(KEYS.eventsSeen, []) || [];
+  const notes = store.get(KEYS.notes, {}) || {};
+  const lastSeen = store.get(KEYS.lastSeen, null);
+  const ticketTxt = ticketItems.length ? ticketItems.map((it) => `${itemName(it.id)} ×${it.qty}`).join('、') : t('manage.ticketEmpty', null, lang);
+  const favTxt = favs.length ? favs.map((id) => itemName(id)).join('、') : t('manage.none', null, lang);
+  const lastTxt = lastSeen ? `${lastSeen.category || '—'}${lastSeen.itemId ? ' · ' + itemName(lastSeen.itemId) : ''} · ${fmtTime(lastSeen.at, lang)}` : t('manage.none', null, lang);
+  const noteEntries = Object.entries(notes).filter(([, v]) => String(v || '').trim());
+  const notesTxt = noteEntries.length ? noteEntries.map(([id, v]) => `${itemName(id)}：${v}`).join('；') : t('manage.none', null, lang);
+  const flog = log.filter(
+    (e) =>
+      inTsRange(e.at) &&
+      kwMatch(e.type, typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail || ''), fmtTime(e.at, lang))
+  );
+  const logTxt = flog.length
+    ? flog
+        .slice(-8)
+        .reverse()
+        .map((e) => `${e.type}${e.detail ? ' · ' + (typeof e.detail === 'string' ? e.detail : JSON.stringify(e.detail)) : ''} · ${fmtTime(e.at, lang)}`)
+        .join(' | ')
+    : t('manage.none', null, lang);
+  return [
+    [t('manage.guestTicket', null, lang), ticketTxt],
+    [t('manage.guestFavs', null, lang), favTxt],
+    [t('manage.guestLast', null, lang), lastTxt],
+    [t('manage.guestNotes', null, lang), notesTxt],
+    [t('manage.guestLog', null, lang), logTxt],
+    [t('manage.eventsTitle', null, lang), t('manage.itemsUnit', { n: seen.length }, lang)]
+  ].filter(([a, b]) => kwMatch(a, b));
+}
+
+function ticketRows(lang) {
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [] };
+  const { ticketItems } = statEntries(lang);
+  return ticketItems
+    .map((it) => {
+      const item = (menu.items || []).find((x) => x.id === it.id);
+      return [item ? nameIn(item.name, lang) : it.id, String(it.qty || 0), it.note || ''];
+    })
+    .filter((r) => kwMatch(r[0], r[1], r[2]));
+}
+
+function menuRows(lang) {
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [], categories: [] };
+  const cats = [...((menu.categories) || [])];
+  const catName = (id) => {
+    const c = cats.find((x) => x.id === id);
+    return c ? nameIn(c.name, lang) : id;
+  };
+  const now = clock.now();
+  return (menu.items || [])
+    .filter((it) => !it.hidden)
+    .sort((a, b) => (a.no ?? 0) - (b.no ?? 0))
+    .map((it) => {
+      const st = itemState(it, now);
+      return [
+        String(it.no ?? ''),
+        catName(it.category),
+        nameIn(it.name, lang),
+        String(it.price),
+        it.quota == null ? t('manage.quotaUnlimited', null, lang) : String(it.quota),
+        t(stateLabelKey(st.code), null, lang)
+      ];
+    })
+    .filter((r) => kwMatch(r[0], r[1], r[2], r[3], r[4], r[5]));
+}
+
+function bookingRows(lang) {
+  return getBookings()
+    .map((b) => [seatNo(b.seatId), b.date, `${b.from}–${b.to}`, b.name || '—'])
+    .filter((r) => inDateRange(r[1]) && kwMatch(r[0], r[1], r[2], r[3]));
+}
+
+/* ---------- 座位预约（座位面板里的管理表） ---------- */
+function renderBookingAdmin() {
+  if (!el.bookingAdmin) return;
+  const lang = getLang();
+  const list = getBookings();
+  if (!list.length) {
+    el.bookingAdmin.innerHTML = `<p class="manage-hint">${esc(t('manage.bookingsNone', null, lang))}</p>`;
+    return;
+  }
+  const rows = list.map((b) => [
+    seatNo(b.seatId),
+    b.date,
+    `${b.from}–${b.to}`,
+    b.name || '—',
+    {
+      html: `<button class="btn btn-ghost btn-small" type="button" data-booking-del="${esc(b.id)}">${esc(t('manage.delete', null, lang))}</button>`
+    }
+  ]);
+  el.bookingAdmin.innerHTML = tableHtml(
+    [
+      t('manage.thSeat', null, lang),
+      t('manage.thDate', null, lang),
+      t('manage.thTime', null, lang),
+      t('manage.thName', null, lang),
+      t('manage.thAction', null, lang)
+    ],
+    rows
+  );
+}
+
+/* ---------- 数据页 ---------- */
+function renderData() {
+  if (!el.dataStats) return;
+  const lang = getLang();
+  const { stats } = statEntries(lang);
+  el.dataStats.innerHTML = stats
+    .map(
+      ([label, value]) =>
+        `<div class="data-stat"><span class="data-stat-label">${esc(label)}</span><strong class="data-stat-value${
+          String(value).length > 9 ? ' is-small' : ''
+        }">${esc(value)}</strong></div>`
+    )
+    .join('');
+
+  const ownerRows = ownerEntries(lang);
+  const guestRows = guestEntries(lang);
+  const ticketRs = ticketRows(lang);
+  const bookingRs = bookingRows(lang);
+  const menuRs = menuRows(lang);
+
+  if (el.dataOwner) {
+    el.dataOwner.innerHTML = tableHtml([t('manage.thItem', null, lang), t('manage.thValue', null, lang)], ownerRows);
+  }
+  if (el.dataGuest) {
+    el.dataGuest.innerHTML = tableHtml([t('manage.thItem', null, lang), t('manage.thValue', null, lang)], guestRows);
+  }
+  if (el.dataTicket) {
+    el.dataTicket.innerHTML = ticketRs.length
+      ? tableHtml([t('manage.thItem', null, lang), t('manage.thQty', null, lang), t('manage.thNote', null, lang)], ticketRs, [null, 'num', null])
+      : `<p class="manage-hint">${esc(t('manage.ticketEmpty', null, lang))}</p>`;
+  }
+  if (el.dataBookings) {
+    el.dataBookings.innerHTML = bookingRs.length
+      ? tableHtml(
+          [t('manage.thSeat', null, lang), t('manage.thDate', null, lang), t('manage.thTime', null, lang), t('manage.thName', null, lang)],
+          bookingRs
+        )
+      : `<p class="manage-hint">${esc(t('manage.bookingsNone', null, lang))}</p>`;
+  }
+  if (el.dataMenu) {
+    el.dataMenu.innerHTML = menuRs.length
+      ? tableHtml(
+          [
+            t('manage.thNo', null, lang),
+            t('manage.thCategory', null, lang),
+            t('manage.thNameItem', null, lang),
+            t('manage.thPrice', null, lang),
+            t('manage.thQuota', null, lang),
+            t('manage.thState', null, lang)
+          ],
+          menuRs,
+          ['num', null, null, 'num', 'num', null]
+        )
+      : `<p class="manage-hint">${esc(t('manage.none', null, lang))}</p>`;
+  }
+  if (el.filterSummary) {
+    const total = ownerRows.length + guestRows.length + ticketRs.length + bookingRs.length + menuRs.length;
+    el.filterSummary.textContent = filterActive()
+      ? t('manage.filterSummary', { parts: filterParts().join(' · ') || '—', n: total }, lang)
+      : t('manage.filterSummaryAll', { n: total }, lang);
+  }
+}
+
+/* ---------- 导出 / 导入 ---------- */
+function collectBackup() {
+  const keys = {};
+  try {
+    store.keys().forEach((k) => {
+      if (k.startsWith('cache.')) return; // 断网快照不导出
+      const v = store.get(k, null);
+      if (v !== null && v !== undefined) keys[k] = v;
+    });
+  } catch {
+    /* ignore */
+  }
+  return { app: 'CAFFE', site: 'caffe-site', version: '1.0', exportedAt: new Date().toISOString(), keys };
+}
+
+function downloadJson(name, data) {
+  downloadFile(name, JSON.stringify(data, null, 2), 'application/json');
+}
+
+function exportAllData() {
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `caffe-backup-${day}.json`;
+  downloadJson(name, collectBackup());
+  toast(t('manage.exportDone', { name }));
+}
+
+function exportMenuData() {
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `caffe-menu-${day}.json`;
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [], categories: [] };
+  downloadJson(name, { app: 'CAFFE', kind: 'menu', exportedAt: new Date().toISOString(), menu });
+  toast(t('manage.exportDone', { name }));
+}
+
+function exportCsvData() {
+  const lang = getLang();
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `caffe-table-${day}.csv`;
+  const rows = [];
+  rows.push(['CAFFÈ · ' + t('manage.dataTitle', null, lang)]);
+  if (filterActive()) rows.push(['筛选 / Filter: ' + filterParts().join(' · ')]);
+  rows.push([]);
+  rows.push(['== ' + t('manage.tabsData', null, lang) + ' ==']);
+  rows.push(['', '']);
+  statEntries(lang).stats.forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.dataOwnerTitle', null, lang) + ' ==']);
+  ownerEntries(lang).forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.dataGuestTitle', null, lang) + ' ==']);
+  guestEntries(lang).forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.ticketDetailTitle', null, lang) + ' ==']);
+  rows.push([t('manage.thItem', null, lang), t('manage.thQty', null, lang), t('manage.thNote', null, lang)]);
+  ticketRows(lang).forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.bookingsTitle', null, lang) + ' ==']);
+  rows.push([t('manage.thSeat', null, lang), t('manage.thDate', null, lang), t('manage.thTime', null, lang), t('manage.thName', null, lang)]);
+  bookingRows(lang).forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.menuNowTitle', null, lang) + ' ==']);
+  rows.push([t('manage.thNo', null, lang), t('manage.thCategory', null, lang), t('manage.thNameItem', null, lang), t('manage.thPrice', null, lang), t('manage.thQuota', null, lang), t('manage.thState', null, lang)]);
+  menuRows(lang).forEach((r) => rows.push(r));
+  downloadFile(name, csvText(rows), 'text/csv;charset=utf-8');
+  toast(t('manage.exportDone', { name }));
+}
+
+function exportMenuCsvData() {
+  const lang = getLang();
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `caffe-menu-${day}.csv`;
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [], categories: [] };
+  const rows = [];
+  rows.push([t('manage.thNo', null, lang), t('manage.thCategory', null, lang), '名称(中)', '名称(EN)', '名称(IT)', t('manage.thPrice', null, lang), t('manage.thQuota', null, lang), t('manage.thState', null, lang), '简介(中)']);
+  const cats = menu.categories || [];
+  const catName = (id) => {
+    const c = cats.find((x) => x.id === id);
+    return c ? nameIn(c.name, lang) : id;
+  };
+  const now = clock.now();
+  (menu.items || [])
+    .filter((it) => !it.hidden)
+    .filter((it) => kwMatch(it.no, nameIn(it.name, 'zh'), nameIn(it.name, 'en'), nameIn(it.name, 'it'), nameIn(it.desc, 'zh')))
+    .sort((a, b) => (a.no ?? 0) - (b.no ?? 0))
+    .forEach((it) => {
+      const st = itemState(it, now);
+      rows.push([
+        String(it.no ?? ''),
+        catName(it.category),
+        nameIn(it.name, 'zh'),
+        nameIn(it.name, 'en'),
+        nameIn(it.name, 'it'),
+        String(it.price),
+        it.quota == null ? '' : String(it.quota),
+        t(stateLabelKey(st.code), null, lang),
+        nameIn(it.desc, 'zh')
+      ]);
+    });
+  downloadFile(name, csvText(rows), 'text/csv;charset=utf-8');
+  toast(t('manage.exportDone', { name }));
+}
+
+/* ---------- 导出：可视化菜单（独立 HTML，可打印成 PDF） ---------- */
+async function toDataUrl(src) {
+  try {
+    const res = await fetch(src);
+    if (!res.ok) return '';
+    const blob = await res.blob();
+    return await new Promise((resolve) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ''));
+      fr.onerror = () => resolve('');
+      fr.readAsDataURL(blob);
+    });
+  } catch {
+    return '';
+  }
+}
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function exportMenuVisual() {
+  const lang = getLang();
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [], categories: [] };
+  const cats = (menu.categories || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0));
+  const now = clock.now();
+  const items = (menu.items || [])
+    .filter((it) => !it.hidden)
+    .filter((it) =>
+      kwMatch(it.no, nameIn(it.name, 'zh'), nameIn(it.name, 'en'), nameIn(it.name, 'it'), nameIn(it.desc, 'zh'), nameIn(it.desc, 'en'), nameIn(it.desc, 'it'))
+    );
+
+  // 预取小图并转 dataURL（导出后脱机也能看）
+  const imgMap = {};
+  for (const it of items) {
+    const small = /^assets\/images\/menu\/[^/]+\.webp$/.test(it.image || '') ? it.image.replace('/menu/', '/menu/s/') : it.image || '';
+    imgMap[it.id] = small ? await toDataUrl(small) : '';
+  }
+
+  const sections = cats
+    .map((c) => {
+      const list = items.filter((it) => it.category === c.id).sort((a, b) => (a.no ?? 0) - (b.no ?? 0));
+      if (!list.length) return '';
+      const cards = list
+        .map((it) => {
+          const st = itemState(it, now);
+          const sold = st.code === 'soldOut' || st.code === 'unavailableToday';
+          const img = imgMap[it.id];
+          const tags = (Array.isArray(it.tags) ? it.tags : [])
+            .map((tag) => `<span class="tag">${escHtml(t(`tags.${tag}`, null, lang))}</span>`)
+            .join('');
+          return `<article class="dish${sold ? ' is-sold' : ''}">
+            <div class="dish-pic">${img ? `<img src="${img}" alt="${escHtml(nameIn(it.name, lang))}" />` : ''}${sold ? `<span class="sold">${escHtml(t(stateLabelKey(st.code), null, lang))}</span>` : ''}</div>
+            <div class="dish-body">
+              <div class="dish-head"><span class="dish-no">No. ${escHtml(it.no ?? '')}</span><h3>${escHtml(nameIn(it.name, lang))}</h3></div>
+              <p class="dish-desc">${escHtml(nameIn(it.desc, lang))}</p>
+              <div class="dish-foot">${tags}<span class="price">${escHtml(formatPrice(it.price, lang))}</span></div>
+            </div>
+          </article>`;
+        })
+        .join('');
+      return `<section class="cat"><h2>${escHtml(nameIn(c.name, lang))}</h2><div class="dishes">${cards}</div></section>`;
+    })
+    .join('');
+
+  const stamp = `${todayISO(now)} ${clock.formatHM(now)}`;
+  const html = `<!doctype html>
+<html lang="${lang === 'zh' ? 'zh-CN' : lang === 'it' ? 'it-IT' : 'en-US'}">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CAFFÈ · ${escHtml(t('manage.menuPreviewTitle', null, lang))} · ${escHtml(todayISO(now))}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #f5eee0; color: #3d2a1e; font-family: "Noto Serif CJK SC", "Songti SC", Georgia, "Times New Roman", serif; }
+  .sheet { max-width: 980px; margin: 0 auto; background: #fffaf1; border: 1px solid #e4d4bc; border-radius: 18px; padding: 34px 36px 30px; }
+  header.menu-head { text-align: center; padding-bottom: 18px; border-bottom: 1px solid #e4d4bc; margin-bottom: 20px; }
+  header.menu-head h1 { margin: 0; font-size: 46px; letter-spacing: .18em; }
+  header.menu-head .rule { width: 84px; height: 3px; margin: 12px auto; background: #a8472a; border-radius: 3px; }
+  header.menu-head p { margin: 4px 0 0; color: #6e5847; font-size: 15px; }
+  header.menu-head .meta { color: #766350; font-size: 12px; margin-top: 8px; letter-spacing: .04em; }
+  .cat { margin: 22px 0 6px; }
+  .cat h2 { font-size: 20px; margin: 0 0 10px; letter-spacing: .06em; }
+  .dishes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dish { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid #e4d4bc; border-radius: 12px; background: #fffdf8; break-inside: avoid; }
+  .dish.is-sold { opacity: .55; }
+  .dish-pic { position: relative; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; background: #fbf4e7; }
+  .dish-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sold { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; border-radius: 99px; background: #a8472a; color: #fffaf1; font-size: 10px; }
+  .dish-body { display: flex; flex-direction: column; min-width: 0; }
+  .dish-head { display: flex; align-items: baseline; gap: 8px; }
+  .dish-no { font-size: 10px; color: #766350; letter-spacing: .08em; }
+  .dish h3 { margin: 0; font-size: 17px; }
+  .dish-desc { margin: 4px 0 8px; font-size: 12.5px; line-height: 1.55; color: #6e5847; flex: 1; }
+  .dish-foot { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 10px; padding: 1px 6px; border: 1px solid #e4d4bc; border-radius: 99px; color: #6e5847; }
+  .price { margin-left: auto; font-size: 17px; font-weight: 700; color: #a8472a; }
+  footer.foot { margin-top: 22px; padding-top: 12px; border-top: 1px dashed #e4d4bc; text-align: center; color: #766350; font-size: 11px; }
+  .print-btn { position: fixed; right: 22px; bottom: 22px; padding: 10px 18px; border: 0; border-radius: 99px; background: #a8472a; color: #fffaf1; font: inherit; font-size: 14px; cursor: pointer; box-shadow: 0 10px 26px rgba(61,42,30,.25); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .sheet { border: 0; border-radius: 0; padding: 8mm 6mm; max-width: none; background: #fff; }
+    .print-btn { display: none; }
+    .dishes { gap: 8px; }
+    @page { size: A4; margin: 8mm; }
+  }
+  @media (max-width: 640px) { .dishes { grid-template-columns: 1fr; } body { padding: 12px; } .sheet { padding: 20px 16px; } }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">${escHtml(t('manage.printMenu', null, lang))}</button>
+<div class="sheet">
+  <header class="menu-head">
+    <h1>CAFFÈ</h1>
+    <div class="rule"></div>
+    <p>${escHtml(t('site.tagline', null, lang))}</p>
+    <p class="meta">${escHtml(t('manage.menuExportedFor', { time: stamp }, lang))}${filterActive() ? ' · ' + escHtml(filterParts().join(' · ')) : ''}</p>
+  </header>
+  ${sections || `<p style="text-align:center;color:#6e5847">${escHtml(t('manage.none', null, lang))}</p>`}
+  <footer class="foot">${escHtml(t('manage.menuPreviewFoot', null, lang))}</footer>
+</div>
+</body>
+</html>`;
+
+  const day = new Date().toISOString().slice(0, 10);
+  const name = `caffe-menu-${day}.html`;
+  downloadFile(name, html, 'text/html;charset=utf-8');
+  toast(t('manage.exportDone', { name }));
+}
+
+async function importBackupFile(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const map = data && data.keys && typeof data.keys === 'object' ? data.keys : null;
+    if (!map) throw new Error('bad backup');
+    let n = 0;
+    Object.keys(map).forEach((k) => {
+      if (k.startsWith('cache.')) return;
+      const v = map[k];
+      if (v === null || v === undefined) store.remove(k);
+      else {
+        store.set(k, v);
+        n += 1;
+      }
+    });
+    await boot();
+    toast(t('manage.importDone', { n }));
+  } catch {
+    toast(t('manage.importFail'));
+  }
+}
+
+/* ---------- 主题页 ---------- */
+function themeName(th, lang) {
+  return th && th.name ? nameIn(th.name, lang) : th ? th.id : '';
+}
+
+function renderThemes() {
+  const lang = getLang();
+  const list = atmo.themesAll();
+  const active = atmo.current();
+  if (el.themesNow) {
+    const cur = list.find((t) => t.id === active);
+    el.themesNow.textContent = `${cur ? themeName(cur, lang) : active}${cur && cur.custom ? ` · ${t('manage.themeCustom', null, lang)}` : ''}`;
+  }
+  if (el.timeNow) {
+    const tm = atmo.timeModeFor(new Date());
+    const names = { morning: t('manage.timeMorning', null, lang), day: t('manage.timeDay', null, lang), dusk: t('manage.timeDusk', null, lang), night: t('manage.timeNight', null, lang) };
+    el.timeNow.textContent = `${clock.formatHM(new Date())} · ${names[tm] || tm}`;
+  }
+  if (!el.themesList) return;
+  if (!list.length) {
+    el.themesList.innerHTML = '';
+    return;
+  }
+  const rows = list.map((th) => {
+    const rangeTxt =
+      th.type === 'time' || th.timeRange
+        ? `${th.from}–${th.to}`
+        : th.type === 'day'
+          ? String(th.from)
+          : Array.isArray(th.range) && th.range[0]
+            ? `${th.range[0]} – ${th.range[1]}`
+            : '—';
+    const typeTxt = th.type === 'time' ? t('manage.themeTypeTime', null, lang) : th.type === 'day' ? t('manage.themeTypeDay', null, lang) : th.type === 'range' || th.range ? t('manage.themeTypeRange', null, lang) : '—';
+    const kind = th.custom ? t('manage.themeCustom', null, lang) : t('manage.themeBuiltin', null, lang);
+    const isActive = th.id === active;
+    const actions = [
+      `<a class="btn btn-ghost btn-small" href="index.html?atmosphere=${encodeURIComponent(th.id)}" target="_blank" rel="noopener">${esc(t('manage.themePreview', null, lang))}</a>`,
+      th.custom
+        ? `<button class="btn btn-ghost btn-small" type="button" data-theme-act="delete" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDelete', null, lang))}</button>`
+        : `<button class="btn btn-ghost btn-small" type="button" data-theme-act="disable" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDisable', null, lang))}</button>`
+    ].join(' ');
+    return [themeName(th, lang), kind, typeTxt, rangeTxt, isActive ? `● ${t('manage.themesNow', null, lang)}` : '', { html: actions }];
+  });
+  const disabledRows = atmo.customThemes().removed.map((id) => {
+    const th = atmo.listThemes().find((t) => t.id === id);
+    return [
+      `${th ? themeName(th, lang) : id}`,
+      t('manage.themeBuiltin', null, lang),
+      '—',
+      '—',
+      t('manage.themeDisable', null, lang),
+      {
+        html: `<button class="btn btn-ghost btn-small" type="button" data-theme-act="enable" data-theme-id="${esc(id)}">${esc(t('manage.themeEnable', null, lang))}</button>`
+      }
+    ];
+  });
+  el.themesList.innerHTML = tableHtml(
+    ['名称', t('manage.themeType', null, lang), '类型', t('manage.themeFrom', null, lang) + ' – ' + t('manage.themeTo', null, lang), '状态', t('manage.thAction', null, lang)],
+    [...rows, ...disabledRows]
+  );
+}
+
+function bindBookingAdmin() {
+  if (!el.bookingAdmin) return;
+  el.bookingAdmin.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-booking-del]');
+    if (!del) return;
+    removeBooking(del.dataset.bookingDel);
+    renderAll();
+    toast(t('manage.saveOk'));
+  });
+}
+
+function bindThemes() {
+  if (el.themeForm) {
+    // 背景风格选项来自内置主题
+    const styleSel = el.themeForm.querySelector('[data-field="style"]');
+    if (styleSel) {
+      const opts = atmo
+        .listThemes()
+        .map((th) => `<option value="${esc(th.id)}">${esc(nameIn(th.name, getLang()) || th.id)}</option>`)
+        .join('');
+      styleSel.innerHTML = opts;
+    }
+    el.themeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lang = getLang();
+      const f = (n) => el.themeForm.querySelector(`[data-field="${n}"]`);
+      const name = String((f('name') && f('name').value) || '').trim();
+      const type = f('type') ? f('type').value : 'range';
+      const from = String((f('from') && f('from').value) || '').trim();
+      const to = String((f('to') && f('to').value) || '').trim();
+      if (!name) {
+        toast(t('manage.themeEmptyName', null, lang));
+        return;
+      }
+      const timeRe = /^\d{2}:\d{2}$/;
+      const dateRe = /^\d{2}-\d{2}$/;
+      if (type === 'time') {
+        if (!timeRe.test(from) || !timeRe.test(to)) {
+          toast(t('manage.themeEmptyRange', null, lang));
+          return;
+        }
+      } else if (type === 'day') {
+        if (!dateRe.test(from)) {
+          toast(t('manage.themeEmptyRange', null, lang));
+          return;
+        }
+      } else if (!dateRe.test(from) || !dateRe.test(to)) {
+        toast(t('manage.themeEmptyRange', null, lang));
+        return;
+      }
+      atmo.addCustomTheme({
+        name: { zh: name, en: name, it: name },
+        type,
+        from,
+        to: type === 'day' ? from : to,
+        style: f('style') ? f('style').value : 'day',
+        bg: f('bg') && f('bg').value && f('bg').value.toLowerCase() !== '#f5eee0' ? f('bg').value : '',
+        accent: f('accent') && f('accent').value && f('accent').value.toLowerCase() !== '#a8472a' ? f('accent').value : ''
+      });
+      el.themeForm.reset();
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+  if (el.themesList) {
+    el.themesList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme-act]');
+      if (!btn) return;
+      const { themeAct, themeId } = btn.dataset;
+      if (themeAct === 'delete') atmo.removeCustomTheme(themeId);
+      else if (themeAct === 'disable') atmo.disableBuiltinTheme(themeId);
+      else if (themeAct === 'enable') atmo.enableBuiltinTheme(themeId);
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+  if (el.themesReset) {
+    el.themesReset.addEventListener('click', () => {
+      atmo.resetThemeTags();
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+}
+
+function bindData() {
+  if (el.dataRefresh) el.dataRefresh.addEventListener('click', () => renderData());
+  if (el.exportAll) el.exportAll.addEventListener('click', () => exportAllData());
+  if (el.exportMenu) el.exportMenu.addEventListener('click', () => exportMenuData());
+  if (el.exportCsv) el.exportCsv.addEventListener('click', () => exportCsvData());
+  if (el.exportMenuCsv) el.exportMenuCsv.addEventListener('click', () => exportMenuCsvData());
+  if (el.exportMenuHtml) el.exportMenuHtml.addEventListener('click', () => exportMenuVisual());
+
+  // 筛选栏
+  if (el.filterRange) {
+    el.filterRange.addEventListener('change', () => {
+      dataFilter.range = el.filterRange.value;
+      const custom = dataFilter.range === 'custom';
+      if (el.filterFrom) el.filterFrom.disabled = !custom;
+      if (el.filterTo) el.filterTo.disabled = !custom;
+      if (!custom) {
+        dataFilter.from = '';
+        dataFilter.to = '';
+        if (el.filterFrom) el.filterFrom.value = '';
+        if (el.filterTo) el.filterTo.value = '';
+      }
+      renderData();
+    });
+  }
+  if (el.filterFrom) {
+    el.filterFrom.addEventListener('change', () => {
+      dataFilter.from = el.filterFrom.value;
+      dataFilter.range = 'custom';
+      if (el.filterRange) el.filterRange.value = 'custom';
+      renderData();
+    });
+  }
+  if (el.filterTo) {
+    el.filterTo.addEventListener('change', () => {
+      dataFilter.to = el.filterTo.value;
+      dataFilter.range = 'custom';
+      if (el.filterRange) el.filterRange.value = 'custom';
+      renderData();
+    });
+  }
+  if (el.filterKeyword) {
+    el.filterKeyword.addEventListener('input', () => {
+      dataFilter.keyword = el.filterKeyword.value || '';
+      renderData();
+    });
+  }
+  if (el.filterClear) {
+    el.filterClear.addEventListener('click', () => {
+      dataFilter.range = 'all';
+      dataFilter.from = '';
+      dataFilter.to = '';
+      dataFilter.keyword = '';
+      if (el.filterRange) el.filterRange.value = 'all';
+      if (el.filterFrom) {
+        el.filterFrom.value = '';
+        el.filterFrom.disabled = true;
+      }
+      if (el.filterTo) {
+        el.filterTo.value = '';
+        el.filterTo.disabled = true;
+      }
+      if (el.filterKeyword) el.filterKeyword.value = '';
+      renderData();
+    });
+  }
+  if (el.filterFrom) el.filterFrom.disabled = true;
+  if (el.filterTo) el.filterTo.disabled = true;
+  if (el.importFile) {
+    el.importFile.addEventListener('change', async () => {
+      const file = el.importFile.files && el.importFile.files[0];
+      await importBackupFile(file);
+      el.importFile.value = '';
+    });
+  }
+}
+
 function renderAll() {
   renderMenuList();
   renderSeatGrid();
   renderPeople();
+  renderBookingAdmin();
   renderEventsList();
+  renderData();
+  renderThemes();
   updateControlsText();
 }
 
@@ -579,12 +1442,20 @@ async function boot() {
 
 async function init() {
   await initI18n();
+  try {
+    atmo.initAtmosphere();
+  } catch {
+    /* ignore */
+  }
   syncLangButtons();
   bindLang();
   bindGate();
   bindMenu();
   bindSeats();
   bindEventsPanel();
+  bindData();
+  bindBookingAdmin();
+  bindThemes();
   bindTabs();
   updateControlsText();
   document.addEventListener('cafe:langchange', () => {

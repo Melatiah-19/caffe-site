@@ -1539,3 +1539,30 @@ body.is-editing .brand-menu [data-i18n] {
     padding: 10px 14px;
   }
 }
+
+/* ---------- 座位时间预约 ---------- */
+.seat-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.seat-tools .seat-summary {
+  margin: 0;
+}
+
+.seat-book-note {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+  line-height: 1.55;
+}
+
+.seat-notes {
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--c-ink-soft);
+}

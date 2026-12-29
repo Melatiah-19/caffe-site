@@ -70,3 +70,46 @@
   --atmo-list-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 520px 520px, 320px 320px;
   --atmo-list-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, repeat;
 }
+
+/* 新年：金色灯串暖光 + 红色暗影 */
+:root[data-atmosphere="newyear"] {
+  --atmo-list-bg:
+    radial-gradient(58% 160% at 8% -30%, rgba(255, 226, 164, 0.74), rgba(255, 226, 164, 0) 62%),
+    radial-gradient(46% 130% at 84% -20%, rgba(255, 214, 120, 0.5), rgba(255, 214, 120, 0) 68%),
+    radial-gradient(58% 140% at 100% 125%, rgba(150, 42, 38, 0.13), rgba(150, 42, 38, 0) 68%),
+    radial-gradient(46% 120% at 0% 120%, rgba(150, 42, 38, 0.09), rgba(150, 42, 38, 0) 70%);
+}
+
+/* 情人节：玫瑰粉光 + 暖棕淡影 */
+:root[data-atmosphere="valentine"] {
+  --atmo-list-bg:
+    radial-gradient(58% 160% at 8% -30%, rgba(255, 214, 220, 0.72), rgba(255, 214, 220, 0) 62%),
+    radial-gradient(46% 130% at 84% -20%, rgba(255, 232, 220, 0.55), rgba(255, 232, 220, 0) 68%),
+    radial-gradient(58% 140% at 100% 125%, rgba(168, 71, 90, 0.12), rgba(168, 71, 90, 0) 68%),
+    radial-gradient(46% 120% at 0% 120%, rgba(168, 71, 90, 0.08), rgba(168, 71, 90, 0) 70%);
+}
+
+/* 万圣节：橙色南瓜光 + 紫褐暗影 */
+:root[data-atmosphere="halloween"] {
+  --atmo-list-bg:
+    radial-gradient(58% 160% at 8% -30%, rgba(255, 190, 120, 0.7), rgba(255, 190, 120, 0) 62%),
+    radial-gradient(46% 130% at 84% -20%, rgba(255, 224, 168, 0.45), rgba(255, 224, 168, 0) 68%),
+    radial-gradient(58% 140% at 100% 125%, rgba(78, 50, 104, 0.14), rgba(78, 50, 104, 0) 68%),
+    radial-gradient(46% 120% at 0% 120%, rgba(78, 50, 104, 0.1), rgba(78, 50, 104, 0) 70%);
+}
+
+/* ---------- 时间模式：纸色光感随钟点微调（早上 / 白天 / 黄昏 / 夜晚） ---------- */
+:root[data-time="morning"] {
+  --c-paper: #f8f2e8;
+  --c-paper-deep: #f1e7d6;
+}
+
+:root[data-time="dusk"] {
+  --c-paper: #f4e8d4;
+  --c-paper-deep: #ecdcc3;
+}
+
+:root[data-time="night"] {
+  --c-paper: #eddfca;
+  --c-paper-deep: #e4d3ba;
+}

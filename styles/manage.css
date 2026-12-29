@@ -357,3 +357,225 @@
     justify-content: flex-end;
   }
 }
+
+/* ---------- 数据页：概览统计 / 明细 / 导出导入 ---------- */
+.data-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+
+.data-stat {
+  padding: 12px 14px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.data-stat-label {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-faint);
+  margin-bottom: 4px;
+}
+
+.data-stat-value {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--c-ink);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.data-stat-value.is-small {
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.data-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--c-line);
+}
+
+.data-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.data-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  font-size: var(--fs-sm);
+}
+
+.data-row-key {
+  color: var(--c-ink-soft);
+  flex: 0 0 auto;
+}
+
+.data-row-val {
+  color: var(--c-ink);
+  text-align: right;
+  flex: 1 1 200px;
+  word-break: break-word;
+}
+
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.data-import {
+  cursor: pointer;
+}
+
+.data-import:focus-within {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 数据表格 ---------- */
+.data-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--c-line);
+  vertical-align: top;
+}
+
+.data-table th {
+  background: var(--c-surface-2);
+  color: var(--c-ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table tbody tr:hover {
+  background: rgba(168, 71, 42, 0.04);
+}
+
+.data-table td .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .data-table th,
+  .data-table td {
+    padding: 8px 9px;
+    font-size: var(--fs-xs);
+  }
+}
+
+/* ---------- 数据筛选栏 ---------- */
+.data-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+  padding: 12px 14px;
+  margin: 0 0 6px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-md);
+  background: var(--c-surface-2);
+}
+
+.data-filter-field {
+  min-width: 0;
+}
+
+.data-filter-key {
+  grid-column: span 2;
+}
+
+.data-filter-summary {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-soft);
+}
+
+/* ---------- 表格细化：斑马纹 / 表头吸顶 / 数字右对齐 ---------- */
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  letter-spacing: 0.02em;
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: rgba(168, 71, 42, 0.03);
+}
+
+.data-table td.is-num,
+.data-table th.is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-count {
+  margin: 6px 2px 0;
+  font-size: var(--fs-xs);
+  color: var(--c-ink-faint);
+  text-align: right;
+}
+
+.manage-grid4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.manage-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+@media (max-width: 820px) {
+  .data-filter-key {
+    grid-column: auto;
+  }
+  .manage-grid4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .manage-grid4 {
+    grid-template-columns: 1fr;
+  }
+}

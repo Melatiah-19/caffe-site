@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="styles/base.css" />
     <link rel="stylesheet" href="styles/app.css" />
     <link rel="stylesheet" href="styles/sections.css" />
+    <link rel="stylesheet" href="styles/atmosphere.css" />
     <link rel="stylesheet" href="styles/manage.css" />
   </head>
   <body class="manage-body">
@@ -49,6 +50,8 @@
           <a class="manage-tab" href="#menu" data-tab="menu" data-i18n="manage.tabsMenu">商品</a>
           <a class="manage-tab" href="#seats" data-tab="seats" data-i18n="manage.tabsSeats">座位与人数</a>
           <a class="manage-tab" href="#events" data-tab="events" data-i18n="manage.tabsEvents">活动</a>
+          <a class="manage-tab" href="#data" data-tab="data" data-i18n="manage.tabsData">数据</a>
+          <a class="manage-tab" href="#themes" data-tab="themes" data-i18n="manage.tabsThemes">主题</a>
         </nav>
 
         <!-- 商品 -->
@@ -123,6 +126,11 @@
             <span class="manage-people-label" data-i18n="manage.people">到店人数</span>
             <div class="people-stepper" data-slot="manage-people"></div>
           </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.bookingsTitle">座位预约</h2>
+            <div class="data-table-wrap" data-slot="booking-admin"></div>
+          </div>
         </section>
 
         <!-- 活动 -->
@@ -165,6 +173,154 @@
           </form>
 
           <ul class="manage-list" data-slot="event-list"></ul>
+        </section>
+        <section class="manage-panel panel" id="data" data-panel="data" aria-labelledby="manage-data-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-data-title" data-i18n="manage.dataTitle">数据与导出</h1>
+              <p class="manage-hint" data-i18n="manage.dataHint">查看本机保存的数据，并可导出或导入备份。</p>
+            </div>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="data-refresh" data-i18n="manage.refresh">刷新</button>
+          </header>
+
+          <div class="data-stats" data-slot="data-stats"></div>
+
+          <div class="data-filter" data-slot="data-filter">
+            <label class="manage-field data-filter-field">
+              <span class="admin-label" data-i18n="manage.filterTime">时间范围</span>
+              <select class="admin-input" data-slot="filter-range">
+                <option value="all" data-i18n="manage.filterAll">全部</option>
+                <option value="today" data-i18n="manage.filterToday">今天</option>
+                <option value="7" data-i18n="manage.filter7">近 7 天</option>
+                <option value="30" data-i18n="manage.filter30">近 30 天</option>
+                <option value="custom" data-i18n="manage.filterCustom">自定义</option>
+              </select>
+            </label>
+            <label class="manage-field data-filter-field">
+              <span class="admin-label" data-i18n="manage.filterFrom">从</span>
+              <input class="admin-input" type="date" data-slot="filter-from" />
+            </label>
+            <label class="manage-field data-filter-field">
+              <span class="admin-label" data-i18n="manage.filterTo">到</span>
+              <input class="admin-input" type="date" data-slot="filter-to" />
+            </label>
+            <label class="manage-field data-filter-field data-filter-key">
+              <span class="admin-label" data-i18n="manage.filterKeyword">关键词</span>
+              <input class="admin-input" type="search" data-slot="filter-keyword" placeholder="浓缩 / 预约 / 12:30 …" />
+            </label>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="filter-clear" data-i18n="manage.filterClear">清空筛选</button>
+            <p class="data-filter-summary" data-slot="filter-summary"></p>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.dataOwnerTitle">店主改动</h2>
+            <div class="data-list" data-slot="data-owner"></div>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.dataGuestTitle">顾客痕迹（本机）</h2>
+            <div class="data-list" data-slot="data-guest"></div>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.ticketDetailTitle">小票明细</h2>
+            <div class="data-table-wrap" data-slot="data-ticket"></div>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.bookingsTitle">座位预约</h2>
+            <div class="data-table-wrap" data-slot="data-bookings"></div>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.menuNowTitle">菜单现状（当前）</h2>
+            <div class="data-table-wrap" data-slot="data-menu"></div>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.dataExportTitle">导出 / 导入</h2>
+            <p class="manage-hint" data-i18n="manage.dataExportHint">导出为 JSON 备份文件；导入会把备份写回本机（同名的键会被覆盖）。</p>
+            <div class="data-actions">
+              <button class="btn btn-primary btn-small" type="button" data-slot="export-all" data-i18n="manage.exportAll">导出全部数据 (JSON)</button>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="export-menu" data-i18n="manage.exportMenu">导出当前菜单 (JSON)</button>
+              <button class="btn btn-primary btn-small" type="button" data-slot="export-csv" data-i18n="manage.exportCsv">导出表格 (CSV)</button>
+              <button class="btn btn-ghost btn-small" type="button" data-slot="export-menu-csv" data-i18n="manage.exportMenuCsv">导出菜单表格 (CSV)</button>
+              <button class="btn btn-primary btn-small" type="button" data-slot="export-menu-html" data-i18n="manage.exportMenuHtml">导出可视化菜单 (HTML)</button>
+              <label class="btn btn-ghost btn-small data-import">
+                <span data-i18n="manage.importBackup">导入备份 (JSON)</span>
+                <input type="file" accept="application/json,.json" data-slot="import-file" hidden />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- 主题与背景 -->
+        <section class="manage-panel panel" id="themes" data-panel="themes" aria-labelledby="manage-themes-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-themes-title" data-i18n="manage.themesTitle">网页主题与背景</h1>
+              <p class="manage-hint" data-i18n="manage.themesHint">主题按日期、节日或每日时段自动切换；也可以新增自己的主题标签（选一套背景风格 + 日期/时段），或停用/删除不想要的主题。</p>
+            </div>
+            <button class="btn btn-ghost btn-small" type="button" data-slot="themes-reset" data-i18n="manage.themesReset">恢复自动切换</button>
+          </header>
+
+          <div class="data-row">
+            <span class="data-row-key" data-i18n="manage.themesNow">当前生效</span>
+            <span class="data-row-val" data-slot="themes-now"></span>
+          </div>
+
+          <div class="data-table-wrap" data-slot="themes-list"></div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.themesAddTitle">新增主题标签</h2>
+            <form class="manage-form" data-slot="theme-form" novalidate>
+              <div class="manage-grid3">
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeName">名称（中文）</span>
+                  <input class="admin-input" type="text" data-field="name" placeholder="例如：周年庆" />
+                </label>
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeType">生效方式</span>
+                  <select class="admin-input" data-field="type">
+                    <option value="range" data-i18n="manage.themeTypeRange">日期区间（节日 / 季节）</option>
+                    <option value="day" data-i18n="manage.themeTypeDay">单个日期（节日）</option>
+                    <option value="time" data-i18n="manage.themeTypeTime">每日时段</option>
+                  </select>
+                </label>
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeStyle">背景风格</span>
+                  <select class="admin-input" data-field="style"></select>
+                </label>
+              </div>
+              <div class="manage-grid4">
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeFrom">开始</span>
+                  <input class="admin-input" type="text" data-field="from" placeholder="MM-DD 或 HH:MM" />
+                </label>
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeTo">结束</span>
+                  <input class="admin-input" type="text" data-field="to" placeholder="MM-DD 或 HH:MM" />
+                </label>
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeBg">自定义背景色（可选）</span>
+                  <input class="admin-input" type="color" data-field="bg" value="#f5eee0" />
+                </label>
+                <label class="manage-field">
+                  <span class="admin-label" data-i18n="manage.themeAccent">自定义强调色（可选）</span>
+                  <input class="admin-input" type="color" data-field="accent" value="#a8472a" />
+                </label>
+              </div>
+              <div class="manage-form-actions">
+                <button class="btn btn-primary btn-small" type="submit" data-i18n="manage.themeAdd">新增主题</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.timeModeTitle">时间模式</h2>
+            <p class="manage-hint" data-i18n="manage.timeModeAuto">按当前时间自动调整背景光感（早上 / 白天 / 黄昏 / 夜晚）。</p>
+            <p class="data-row-val" data-slot="time-now"></p>
+          </div>
         </section>
       </div>
     </main>

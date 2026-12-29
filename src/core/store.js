@@ -23,6 +23,8 @@ export const KEYS = {
   ownerPeople: 'ownerPeople',// 店主改的在店人数：{ day, count }
   ownerMenu: 'ownerMenu',  // 店主改过的商品内容：{ [itemId]: { name:{lang:txt}, desc:{lang:txt}, price, quota } }
   ownerText: 'ownerText',  // 店主改过的页面文字：{ [lang]: { [i18nKey]: txt } }
+  ownerThemes: 'ownerThemes',// 店主自定义主题标签：{ added:[...], removed:[...] }
+  seatBookings: 'seatBookings', // 座位预约：[{ id, seatId, date, from, to, name, createdAt }]
   snapshot: (name) => `cache.${name}`
 };
 

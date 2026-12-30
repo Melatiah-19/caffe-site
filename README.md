@@ -81,6 +81,8 @@ dev/                s3-check.html 底座自检页
 
 ## 部署
 
+线上地址（GitHub Pages）：<https://melatiah-19.github.io/caffe-site/>
+
 推荐 Cloudflare Pages（U12）：
 
 1. 推送到 GitHub（`main` 分支）。

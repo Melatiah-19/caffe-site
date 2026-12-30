@@ -2,6 +2,23 @@
 
 遵循 Keep a Changelog 风格，版本号用语义化版本。
 
+## [1.1.0] - 2026-12-30
+
+线上首发（GitHub Pages：https://melatiah-19.github.io/caffe-site/），补齐 S7 追加功能。
+
+### 新增
+- 订单闭环：`ticket.html` 提交后进入 `pay.html` 模拟支付（unpaid → pending），顾客 `orders.html` 查看四步进度（待处理 / 制作中 / 待取餐 / 已完成），2 秒轮询 + 跨标签实时同步，显示店主备注与去支付；店主在 `manage.html#orders` 待办卡片推进状态、写备注、删除订单；订单存 `cafe.v1.orders`。
+- 座位时间预约：首页点座位卡或「预约座位」打开弹窗，8 格可视化选座（与店主座位状态同步），按营业时间 / 过期 / 冲突校验；座位变「已预订」，首页显示「我的预约」，店主面板与数据页可查看 / 删除；存 `cafe.v1.seatBookings`。
+- 数据页与导出：筛选（时间范围 / 关键词）、表格展示、CSV / JSON / 可视化菜单 HTML 导出、备份导入。
+- 主题 v2：新增新年 / 情人节 / 万圣节节日主题（共 9 套）、时间模式调色（morning / day / dusk / night）；管理台「主题」标签可停用、删除、新增自定义主题。
+- 新增 `src/modules/orders.js`、`src/modules/booking.js`、`src/ui/pay.js`、`src/ui/orders.js`、`styles/order.css`。
+
+### 修复
+- 首页预约弹窗报错 `clock.hoursOfDay is not a function`：`openBookDialog` 与 `addBooking` 改为直接读取 `config/hours.js` 计算营业时间，不再依赖 clock 中不存在的方法。
+
+### 元信息
+- `og:image` / `twitter:image` 改为线上绝对地址 `https://melatiah-19.github.io/caffe-site/assets/og/og-cover.jpg`，并补充 `og:url` 与 `canonical`。
+
 ## [1.0.0] - 2026-12-28
 
 首个完整版本：纯静态、三语、零后端的意式复古咖啡馆官网。

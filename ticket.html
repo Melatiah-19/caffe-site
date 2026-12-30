@@ -73,10 +73,14 @@
             <strong data-slot="total">¥0</strong>
           </div>
           <div class="ticket-actions">
+            <a class="btn btn-ghost btn-small" href="orders.html" data-i18n="orders.mine">我的订单</a>
             <a class="btn btn-ghost btn-small" href="index.html#menu" data-i18n="menu.title">菜单</a>
             <button class="btn btn-ghost btn-small" type="button" data-slot="clear" data-i18n="ticket.clear">清空小票</button>
+            <button class="btn btn-primary btn-small" type="button" data-slot="submit" data-i18n="ticket.submit">提交订单</button>
           </div>
         </footer>
+
+        <div class="ticket-done" data-slot="done" hidden></div>
       </section>
     </main>
 

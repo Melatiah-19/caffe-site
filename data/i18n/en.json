@@ -94,7 +94,10 @@
     "bookInvalid": "That time is outside opening hours.",
     "bookPast": "That time has already passed — pick a later slot.",
     "bookDone": "Booked — just give the seat number when you arrive.",
-    "bookList": "Today's bookings: {list}"
+    "bookList": "My bookings: {list}",
+    "today": "Today",
+    "bookSeatPick": "Pick a seat (tap to select)",
+    "clickSeat": "Tap a seat card to book it directly"
   },
   "queue": {
     "title": "At the counter",
@@ -121,7 +124,13 @@
     "addOne": "Add one",
     "subOne": "Remove one",
     "remove": "Remove",
-    "lastNote": "Last note: {note}"
+    "lastNote": "Last note: {note}",
+    "submit": "Submit order",
+    "doneTitle": "Order submitted",
+    "doneNote": "Ticket {no} — just tell this number at the bar.",
+    "again": "Order more",
+    "emptyErr": "Your ticket is still empty — pick something first.",
+    "itemsLine": "{n} items"
   },
   "event": {
     "title": "What's On",
@@ -410,6 +419,60 @@
     "tableRows": "{n} rows",
     "menuPreviewTitle": "Menu preview",
     "menuPreviewTagline": "Coffee is a pause, not a rush.",
-    "menuPreviewFoot": "Prices follow the page language · data from the local menu"
+    "menuPreviewFoot": "Prices follow the page language · data from the local menu",
+    "tabsOrders": "To-do & orders",
+    "ordersTitle": "To-do and orders",
+    "ordersHint": "Paid orders appear here: move the status (Queued → Making → Ready → Done) and add notes (visible to the customer live).",
+    "ordersNone": "No submitted orders yet.",
+    "orderPending": "Queued",
+    "orderDone": "Done",
+    "markDone": "Mark done",
+    "orderTime": "Submitted",
+    "orderUnpaid": "Unpaid",
+    "orderMaking": "Making",
+    "orderReady": "Ready",
+    "orderTodoTitle": "To-do",
+    "orderTodoNone": "Nothing waiting right now.",
+    "orderAllTitle": "All orders",
+    "orderStart": "Start making",
+    "orderReadyBtn": "Ready for pickup",
+    "orderFinish": "Handed over",
+    "orderNoteLabel": "Note (visible to customer)",
+    "saveNote": "Save note"
+  },
+  "orders": {
+    "mine": "My orders",
+    "title": "My orders",
+    "hint": "Live: when the owner updates progress or adds a note, it shows here right away.",
+    "empty": "No orders yet — pick something from the menu.",
+    "live": "Live",
+    "statusUnpaid": "Unpaid",
+    "statusPending": "Queued",
+    "statusMaking": "Making",
+    "statusReady": "Ready",
+    "statusDone": "Done",
+    "ownerNote": "Note from the bar",
+    "goPay": "Pay now",
+    "itemsLine": "{n} items",
+    "placedAt": "Placed {time}"
+  },
+  "pay": {
+    "title": "Pay for your order",
+    "hint": "Demo payment: simulated locally, nothing is charged.",
+    "orderNo": "Order {no}",
+    "total": "Amount due",
+    "method": "Payment method",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "card": "Card",
+    "pay": "Pay {amount}",
+    "paying": "Paying…",
+    "success": "Payment complete",
+    "successNote": "Order {no} is paid — the owner already sees it in the queue.",
+    "viewProgress": "Track progress",
+    "alreadyPaid": "This order is already paid.",
+    "notFound": "Order not found — it may have been removed or placed on another device.",
+    "backMenu": "Back to menu",
+    "backHome": "Home"
   }
 }

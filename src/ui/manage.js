@@ -10,6 +10,7 @@ import { seats, peopleCount } from '../modules/now.js';
 import { itemState, stateLabelKey } from '../core/rules.js';
 import { formatPrice } from '../core/price.js';
 import { getBookings, removeBooking, todayISO } from '../modules/booking.js';
+import { getOrders, setOrderStatus, setOrderOwnerNote, removeOrder } from '../modules/orders.js';
 import * as atmo from '../core/atmosphere.js';
 import {
   currentRole,
@@ -78,6 +79,8 @@ const el = {
   dataTicket: $('[data-slot="data-ticket"]'),
   dataBookings: $('[data-slot="data-bookings"]'),
   dataMenu: $('[data-slot="data-menu"]'),
+  dataOrders: $('[data-slot="data-orders"]'),
+  ordersAdmin: $('[data-slot="orders-admin"]'),
 
   themeForm: $('[data-slot="theme-form"]'),
   themesList: $('[data-slot="themes-list"]'),
@@ -425,7 +428,7 @@ function deleteEvent(id) {
 /* ---------- 标签页与滚动定位 ---------- */
 function activePanel() {
   const hash = (location.hash || '#menu').replace('#', '');
-  return ['menu', 'seats', 'events', 'data', 'themes'].includes(hash) ? hash : 'menu';
+  return ['menu', 'seats', 'events', 'orders', 'data', 'themes'].includes(hash) ? hash : 'menu';
 }
 
 function focusHash() {
@@ -709,7 +712,222 @@ function bookingRows(lang) {
     .filter((r) => inDateRange(r[1]) && kwMatch(r[0], r[1], r[2], r[3]));
 }
 
-/* ---------- 座位预约（座位面板里的管理表） ---------- */
+/* ---------- 订单（收银台提交） ---------- */
+function orderItemsText(order, lang) {
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [] };
+  return (order.items || [])
+    .map((it) => {
+      const item = (menu.items || []).find((x) => x.id === it.id);
+      const nm = item ? nameIn(item.name, lang) : it.id;
+      return `${nm} ×${it.qty}${it.note ? ` (${it.note})` : ''}`;
+    })
+    .join('、');
+}
+
+function orderStatusText(status, lang) {
+  const map = {
+    unpaid: 'manage.orderUnpaid',
+    pending: 'manage.orderPending',
+    making: 'manage.orderMaking',
+    ready: 'manage.orderReady',
+    done: 'manage.orderDone'
+  };
+  return t(map[status] || 'manage.orderPending', null, lang);
+}
+
+function ordersRows(lang) {
+  return getOrders()
+    .slice()
+    .reverse()
+    .map((o) => [
+      o.no,
+      fmtTime(o.createdAt, lang),
+      orderItemsText(o, lang),
+      formatPrice(o.totalCny, lang),
+      orderStatusText(o.status, lang)
+    ])
+    .filter((r) => inTsRange(parseOrderTs(r[0])) && kwMatch(r[0], r[1], r[2], r[3], r[4]));
+}
+
+function parseOrderTs(no) {
+  const o = getOrders().find((x) => x.no === no);
+  return o ? o.createdAt : null;
+}
+
+function renderOrdersAdmin() {
+  if (!el.ordersAdmin) return;
+  const lang = getLang();
+  const all = getOrders().slice().reverse();
+  const todo = all.filter((o) => ['pending', 'making', 'ready'].includes(o.status));
+  const rest = all.filter((o) => !['pending', 'making', 'ready'].includes(o.status));
+  const menu = baseMenu ? effectiveMenu(baseMenu) : { items: [] };
+  const nextOf = (st) => (st === 'pending' ? { next: 'making', key: 'manage.orderStart' } : st === 'making' ? { next: 'ready', key: 'manage.orderReadyBtn' } : st === 'ready' ? { next: 'done', key: 'manage.orderFinish' } : null);
+
+  let html = `<h2 class="manage-subtitle">${esc(t('manage.orderTodoTitle', null, lang))}</h2>`;
+  if (!todo.length) {
+    html += `<p class="manage-hint">${esc(t('manage.orderTodoNone', null, lang))}</p>`;
+  } else {
+    html += `<div class="todo-list">`;
+    todo.forEach((o) => {
+      const act = nextOf(o.status);
+      const items = (o.items || [])
+        .map((it) => {
+          const item = (menu.items || []).find((x) => x.id === it.id);
+          const nm = item ? nameIn(item.name, lang) : it.id;
+          return `<li>${esc(nm)} ×${it.qty}${it.note ? `（${esc(it.note)}）` : ''}</li>`;
+        })
+        .join('');
+      const qty = (o.items || []).reduce((n, x) => n + x.qty, 0);
+      html += `<article class="todo-card" data-status="${esc(o.status)}" data-order-id="${esc(o.id)}">
+        <header class="todo-head">
+          <strong class="order-no">${esc(o.no)}</strong>
+          <span class="order-status" data-status="${esc(o.status)}">${esc(orderStatusText(o.status, lang))}</span>
+        </header>
+        <p class="order-meta">${esc(fmtTime(o.createdAt, lang))}</p>
+        <ul class="todo-items">${items}</ul>
+        <div class="todo-foot"><span>${esc(t('orders.itemsLine', { n: qty }, lang))}</span><strong>${esc(formatPrice(o.totalCny, lang))}</strong></div>
+        <div class="todo-note">
+          <label class="admin-label" for="onote-${esc(o.id)}">${esc(t('manage.orderNoteLabel', null, lang))}</label>
+          <textarea id="onote-${esc(o.id)}" data-order-note="${esc(o.id)}" maxlength="200">${esc(o.ownerNote || '')}</textarea>
+        </div>
+        <div class="todo-actions">
+          ${act ? `<button class="btn btn-primary btn-small" type="button" data-order-next="${act.next}" data-order-id="${esc(o.id)}">${esc(t(act.key, null, lang))}</button>` : ''}
+          <button class="btn btn-ghost btn-small" type="button" data-order-note-save="${esc(o.id)}">${esc(t('manage.saveNote', null, lang))}</button>
+          <button class="btn btn-ghost btn-small" type="button" data-order-del="${esc(o.id)}">${esc(t('manage.delete', null, lang))}</button>
+        </div>
+      </article>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<h2 class="manage-subtitle" style="margin-top:18px">${esc(t('manage.orderAllTitle', null, lang))}</h2>`;
+  if (!rest.length) {
+    html += `<p class="manage-hint">${esc(t('manage.none', null, lang))}</p>`;
+  } else {
+    const rows = rest.map((o) => [
+      o.no,
+      fmtTime(o.createdAt, lang),
+      orderItemsText(o, lang),
+      formatPrice(o.totalCny, lang),
+      orderStatusText(o.status, lang),
+      { html: `<button class="btn btn-ghost btn-small" type="button" data-order-del="${esc(o.id)}">${esc(t('manage.delete', null, lang))}</button>` }
+    ]);
+    html += tableHtml(
+      [
+        t('queue.ticketNo', null, lang),
+        t('manage.orderTime', null, lang),
+        t('manage.thItem', null, lang),
+        t('manage.thPrice', null, lang),
+        t('manage.thState', null, lang),
+        t('manage.thAction', null, lang)
+      ],
+      rows
+    );
+  }
+  el.ordersAdmin.innerHTML = html;
+}
+
+function bindOrdersAdmin() {
+  if (!el.ordersAdmin) return;
+  el.ordersAdmin.addEventListener('click', (e) => {
+    const nextBtn = e.target.closest('[data-order-next]');
+    if (nextBtn) {
+      setOrderStatus(nextBtn.dataset.orderId, nextBtn.dataset.orderNext);
+      renderAll();
+      toast(t('manage.saveOk'));
+      return;
+    }
+    const noteBtn = e.target.closest('[data-order-note-save]');
+    if (noteBtn) {
+      const id = noteBtn.dataset.orderNoteSave;
+      const ta = el.ordersAdmin.querySelector(`textarea[data-order-note="${id}"]`);
+      setOrderOwnerNote(id, ta ? ta.value : '');
+      renderAll();
+      toast(t('manage.saveOk'));
+      return;
+    }
+    const del = e.target.closest('[data-order-del]');
+    if (del) {
+      removeOrder(del.dataset.orderDel);
+      renderAll();
+      toast(t('manage.saveOk'));
+    }
+  });
+  // 顾客在别的标签页提交 / 支付 → 待办列表即时刷新
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'cafe.v1.orders') {
+      try {
+        renderOrdersAdmin();
+        renderData();
+      } catch {
+        /* ignore */
+      }
+    }
+  });
+}
+
+/* ---------- 主题页 ---------- */
+function themeName(th, lang) {
+  return th && th.name ? nameIn(th.name, lang) : th ? th.id : '';
+}
+
+function renderThemes() {
+  const lang = getLang();
+  const list = atmo.themesAll();
+  const active = atmo.current();
+  if (el.themesNow) {
+    const cur = list.find((t) => t.id === active);
+    el.themesNow.textContent = `${cur ? themeName(cur, lang) : active}${cur && cur.custom ? ` · ${t('manage.themeCustom', null, lang)}` : ''}`;
+  }
+  if (el.timeNow) {
+    const tm = atmo.timeModeFor(new Date());
+    const names = { morning: t('manage.timeMorning', null, lang), day: t('manage.timeDay', null, lang), dusk: t('manage.timeDusk', null, lang), night: t('manage.timeNight', null, lang) };
+    el.timeNow.textContent = `${clock.formatHM(new Date())} · ${names[tm] || tm}`;
+  }
+  if (!el.themesList) return;
+  if (!list.length) {
+    el.themesList.innerHTML = '';
+    return;
+  }
+  const rows = list.map((th) => {
+    const rangeTxt =
+      th.type === 'time' || th.timeRange
+        ? `${th.from}–${th.to}`
+        : th.type === 'day'
+          ? String(th.from)
+          : Array.isArray(th.range) && th.range[0]
+            ? `${th.range[0]} – ${th.range[1]}`
+            : '—';
+    const typeTxt = th.type === 'time' ? t('manage.themeTypeTime', null, lang) : th.type === 'day' ? t('manage.themeTypeDay', null, lang) : th.type === 'range' || th.range ? t('manage.themeTypeRange', null, lang) : '—';
+    const kind = th.custom ? t('manage.themeCustom', null, lang) : t('manage.themeBuiltin', null, lang);
+    const isActive = th.id === active;
+    const actions = [
+      `<a class="btn btn-ghost btn-small" href="index.html?atmosphere=${encodeURIComponent(th.id)}" target="_blank" rel="noopener">${esc(t('manage.themePreview', null, lang))}</a>`,
+      th.custom
+        ? `<button class="btn btn-ghost btn-small" type="button" data-theme-act="delete" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDelete', null, lang))}</button>`
+        : `<button class="btn btn-ghost btn-small" type="button" data-theme-act="disable" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDisable', null, lang))}</button>`
+    ].join(' ');
+    return [themeName(th, lang), kind, typeTxt, rangeTxt, isActive ? `● ${t('manage.themesNow', null, lang)}` : '', { html: actions }];
+  });
+  const disabledRows = atmo.customThemes().removed.map((id) => {
+    const th = atmo.listThemes().find((t) => t.id === id);
+    return [
+      `${th ? themeName(th, lang) : id}`,
+      t('manage.themeBuiltin', null, lang),
+      '—',
+      '—',
+      t('manage.themeDisable', null, lang),
+      {
+        html: `<button class="btn btn-ghost btn-small" type="button" data-theme-act="enable" data-theme-id="${esc(id)}">${esc(t('manage.themeEnable', null, lang))}</button>`
+      }
+    ];
+  });
+  el.themesList.innerHTML = tableHtml(
+    ['名称', t('manage.themeType', null, lang), '类型', t('manage.themeFrom', null, lang) + ' – ' + t('manage.themeTo', null, lang), '状态', t('manage.thAction', null, lang)],
+    [...rows, ...disabledRows]
+  );
+}
+
 function renderBookingAdmin() {
   if (!el.bookingAdmin) return;
   const lang = getLang();
@@ -739,6 +957,91 @@ function renderBookingAdmin() {
   );
 }
 
+function bindBookingAdmin() {
+  if (!el.bookingAdmin) return;
+  el.bookingAdmin.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-booking-del]');
+    if (!del) return;
+    removeBooking(del.dataset.bookingDel);
+    renderAll();
+    toast(t('manage.saveOk'));
+  });
+}
+
+function bindThemes() {
+  if (el.themeForm) {
+    // 背景风格选项来自内置主题
+    const styleSel = el.themeForm.querySelector('[data-field="style"]');
+    if (styleSel) {
+      const opts = atmo
+        .listThemes()
+        .map((th) => `<option value="${esc(th.id)}">${esc(nameIn(th.name, getLang()) || th.id)}</option>`)
+        .join('');
+      styleSel.innerHTML = opts;
+    }
+    el.themeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const lang = getLang();
+      const f = (n) => el.themeForm.querySelector(`[data-field="${n}"]`);
+      const name = String((f('name') && f('name').value) || '').trim();
+      const type = f('type') ? f('type').value : 'range';
+      const from = String((f('from') && f('from').value) || '').trim();
+      const to = String((f('to') && f('to').value) || '').trim();
+      if (!name) {
+        toast(t('manage.themeEmptyName', null, lang));
+        return;
+      }
+      const timeRe = /^\d{2}:\d{2}$/;
+      const dateRe = /^\d{2}-\d{2}$/;
+      if (type === 'time') {
+        if (!timeRe.test(from) || !timeRe.test(to)) {
+          toast(t('manage.themeEmptyRange', null, lang));
+          return;
+        }
+      } else if (type === 'day') {
+        if (!dateRe.test(from)) {
+          toast(t('manage.themeEmptyRange', null, lang));
+          return;
+        }
+      } else if (!dateRe.test(from) || !dateRe.test(to)) {
+        toast(t('manage.themeEmptyRange', null, lang));
+        return;
+      }
+      atmo.addCustomTheme({
+        name: { zh: name, en: name, it: name },
+        type,
+        from,
+        to: type === 'day' ? from : to,
+        style: f('style') ? f('style').value : 'day',
+        bg: f('bg') && f('bg').value && f('bg').value.toLowerCase() !== '#f5eee0' ? f('bg').value : '',
+        accent: f('accent') && f('accent').value && f('accent').value.toLowerCase() !== '#a8472a' ? f('accent').value : ''
+      });
+      el.themeForm.reset();
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+  if (el.themesList) {
+    el.themesList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme-act]');
+      if (!btn) return;
+      const { themeAct, themeId } = btn.dataset;
+      if (themeAct === 'delete') atmo.removeCustomTheme(themeId);
+      else if (themeAct === 'disable') atmo.disableBuiltinTheme(themeId);
+      else if (themeAct === 'enable') atmo.enableBuiltinTheme(themeId);
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+  if (el.themesReset) {
+    el.themesReset.addEventListener('click', () => {
+      atmo.resetThemeTags();
+      renderAll();
+      toast(t('manage.saveOk'));
+    });
+  }
+}
+
 /* ---------- 数据页 ---------- */
 function renderData() {
   if (!el.dataStats) return;
@@ -757,6 +1060,7 @@ function renderData() {
   const guestRows = guestEntries(lang);
   const ticketRs = ticketRows(lang);
   const bookingRs = bookingRows(lang);
+  const orderRs = ordersRows(lang);
   const menuRs = menuRows(lang);
 
   if (el.dataOwner) {
@@ -778,6 +1082,20 @@ function renderData() {
         )
       : `<p class="manage-hint">${esc(t('manage.bookingsNone', null, lang))}</p>`;
   }
+  if (el.dataOrders) {
+    el.dataOrders.innerHTML = orderRs.length
+      ? tableHtml(
+          [
+            t('queue.ticketNo', null, lang),
+            t('manage.orderTime', null, lang),
+            t('manage.thItem', null, lang),
+            t('manage.thPrice', null, lang),
+            t('manage.thState', null, lang)
+          ],
+          orderRs
+        )
+      : `<p class="manage-hint">${esc(t('manage.ordersNone', null, lang))}</p>`;
+  }
   if (el.dataMenu) {
     el.dataMenu.innerHTML = menuRs.length
       ? tableHtml(
@@ -795,7 +1113,7 @@ function renderData() {
       : `<p class="manage-hint">${esc(t('manage.none', null, lang))}</p>`;
   }
   if (el.filterSummary) {
-    const total = ownerRows.length + guestRows.length + ticketRs.length + bookingRs.length + menuRs.length;
+    const total = ownerRows.length + guestRows.length + ticketRs.length + bookingRs.length + orderRs.length + menuRs.length;
     el.filterSummary.textContent = filterActive()
       ? t('manage.filterSummary', { parts: filterParts().join(' · ') || '—', n: total }, lang)
       : t('manage.filterSummaryAll', { n: total }, lang);
@@ -861,6 +1179,10 @@ function exportCsvData() {
   rows.push(['== ' + t('manage.bookingsTitle', null, lang) + ' ==']);
   rows.push([t('manage.thSeat', null, lang), t('manage.thDate', null, lang), t('manage.thTime', null, lang), t('manage.thName', null, lang)]);
   bookingRows(lang).forEach((r) => rows.push(r));
+  rows.push([]);
+  rows.push(['== ' + t('manage.ordersTitle', null, lang) + ' ==']);
+  rows.push([t('queue.ticketNo', null, lang), t('manage.orderTime', null, lang), t('manage.thItem', null, lang), t('manage.thPrice', null, lang), t('manage.thState', null, lang)]);
+  ordersRows(lang).forEach((r) => rows.push(r));
   rows.push([]);
   rows.push(['== ' + t('manage.menuNowTitle', null, lang) + ' ==']);
   rows.push([t('manage.thNo', null, lang), t('manage.thCategory', null, lang), t('manage.thNameItem', null, lang), t('manage.thPrice', null, lang), t('manage.thQuota', null, lang), t('manage.thState', null, lang)]);
@@ -1058,153 +1380,6 @@ async function importBackupFile(file) {
   }
 }
 
-/* ---------- 主题页 ---------- */
-function themeName(th, lang) {
-  return th && th.name ? nameIn(th.name, lang) : th ? th.id : '';
-}
-
-function renderThemes() {
-  const lang = getLang();
-  const list = atmo.themesAll();
-  const active = atmo.current();
-  if (el.themesNow) {
-    const cur = list.find((t) => t.id === active);
-    el.themesNow.textContent = `${cur ? themeName(cur, lang) : active}${cur && cur.custom ? ` · ${t('manage.themeCustom', null, lang)}` : ''}`;
-  }
-  if (el.timeNow) {
-    const tm = atmo.timeModeFor(new Date());
-    const names = { morning: t('manage.timeMorning', null, lang), day: t('manage.timeDay', null, lang), dusk: t('manage.timeDusk', null, lang), night: t('manage.timeNight', null, lang) };
-    el.timeNow.textContent = `${clock.formatHM(new Date())} · ${names[tm] || tm}`;
-  }
-  if (!el.themesList) return;
-  if (!list.length) {
-    el.themesList.innerHTML = '';
-    return;
-  }
-  const rows = list.map((th) => {
-    const rangeTxt =
-      th.type === 'time' || th.timeRange
-        ? `${th.from}–${th.to}`
-        : th.type === 'day'
-          ? String(th.from)
-          : Array.isArray(th.range) && th.range[0]
-            ? `${th.range[0]} – ${th.range[1]}`
-            : '—';
-    const typeTxt = th.type === 'time' ? t('manage.themeTypeTime', null, lang) : th.type === 'day' ? t('manage.themeTypeDay', null, lang) : th.type === 'range' || th.range ? t('manage.themeTypeRange', null, lang) : '—';
-    const kind = th.custom ? t('manage.themeCustom', null, lang) : t('manage.themeBuiltin', null, lang);
-    const isActive = th.id === active;
-    const actions = [
-      `<a class="btn btn-ghost btn-small" href="index.html?atmosphere=${encodeURIComponent(th.id)}" target="_blank" rel="noopener">${esc(t('manage.themePreview', null, lang))}</a>`,
-      th.custom
-        ? `<button class="btn btn-ghost btn-small" type="button" data-theme-act="delete" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDelete', null, lang))}</button>`
-        : `<button class="btn btn-ghost btn-small" type="button" data-theme-act="disable" data-theme-id="${esc(th.id)}">${esc(t('manage.themeDisable', null, lang))}</button>`
-    ].join(' ');
-    return [themeName(th, lang), kind, typeTxt, rangeTxt, isActive ? `● ${t('manage.themesNow', null, lang)}` : '', { html: actions }];
-  });
-  const disabledRows = atmo.customThemes().removed.map((id) => {
-    const th = atmo.listThemes().find((t) => t.id === id);
-    return [
-      `${th ? themeName(th, lang) : id}`,
-      t('manage.themeBuiltin', null, lang),
-      '—',
-      '—',
-      t('manage.themeDisable', null, lang),
-      {
-        html: `<button class="btn btn-ghost btn-small" type="button" data-theme-act="enable" data-theme-id="${esc(id)}">${esc(t('manage.themeEnable', null, lang))}</button>`
-      }
-    ];
-  });
-  el.themesList.innerHTML = tableHtml(
-    ['名称', t('manage.themeType', null, lang), '类型', t('manage.themeFrom', null, lang) + ' – ' + t('manage.themeTo', null, lang), '状态', t('manage.thAction', null, lang)],
-    [...rows, ...disabledRows]
-  );
-}
-
-function bindBookingAdmin() {
-  if (!el.bookingAdmin) return;
-  el.bookingAdmin.addEventListener('click', (e) => {
-    const del = e.target.closest('[data-booking-del]');
-    if (!del) return;
-    removeBooking(del.dataset.bookingDel);
-    renderAll();
-    toast(t('manage.saveOk'));
-  });
-}
-
-function bindThemes() {
-  if (el.themeForm) {
-    // 背景风格选项来自内置主题
-    const styleSel = el.themeForm.querySelector('[data-field="style"]');
-    if (styleSel) {
-      const opts = atmo
-        .listThemes()
-        .map((th) => `<option value="${esc(th.id)}">${esc(nameIn(th.name, getLang()) || th.id)}</option>`)
-        .join('');
-      styleSel.innerHTML = opts;
-    }
-    el.themeForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const lang = getLang();
-      const f = (n) => el.themeForm.querySelector(`[data-field="${n}"]`);
-      const name = String((f('name') && f('name').value) || '').trim();
-      const type = f('type') ? f('type').value : 'range';
-      const from = String((f('from') && f('from').value) || '').trim();
-      const to = String((f('to') && f('to').value) || '').trim();
-      if (!name) {
-        toast(t('manage.themeEmptyName', null, lang));
-        return;
-      }
-      const timeRe = /^\d{2}:\d{2}$/;
-      const dateRe = /^\d{2}-\d{2}$/;
-      if (type === 'time') {
-        if (!timeRe.test(from) || !timeRe.test(to)) {
-          toast(t('manage.themeEmptyRange', null, lang));
-          return;
-        }
-      } else if (type === 'day') {
-        if (!dateRe.test(from)) {
-          toast(t('manage.themeEmptyRange', null, lang));
-          return;
-        }
-      } else if (!dateRe.test(from) || !dateRe.test(to)) {
-        toast(t('manage.themeEmptyRange', null, lang));
-        return;
-      }
-      atmo.addCustomTheme({
-        name: { zh: name, en: name, it: name },
-        type,
-        from,
-        to: type === 'day' ? from : to,
-        style: f('style') ? f('style').value : 'day',
-        bg: f('bg') && f('bg').value && f('bg').value.toLowerCase() !== '#f5eee0' ? f('bg').value : '',
-        accent: f('accent') && f('accent').value && f('accent').value.toLowerCase() !== '#a8472a' ? f('accent').value : ''
-      });
-      el.themeForm.reset();
-      renderAll();
-      toast(t('manage.saveOk'));
-    });
-  }
-  if (el.themesList) {
-    el.themesList.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-theme-act]');
-      if (!btn) return;
-      const { themeAct, themeId } = btn.dataset;
-      if (themeAct === 'delete') atmo.removeCustomTheme(themeId);
-      else if (themeAct === 'disable') atmo.disableBuiltinTheme(themeId);
-      else if (themeAct === 'enable') atmo.enableBuiltinTheme(themeId);
-      renderAll();
-      toast(t('manage.saveOk'));
-    });
-  }
-  if (el.themesReset) {
-    el.themesReset.addEventListener('click', () => {
-      atmo.resetThemeTags();
-      renderAll();
-      toast(t('manage.saveOk'));
-    });
-  }
-}
-
 function bindData() {
   if (el.dataRefresh) el.dataRefresh.addEventListener('click', () => renderData());
   if (el.exportAll) el.exportAll.addEventListener('click', () => exportAllData());
@@ -1286,6 +1461,7 @@ function renderAll() {
   renderSeatGrid();
   renderPeople();
   renderBookingAdmin();
+  renderOrdersAdmin();
   renderEventsList();
   renderData();
   renderThemes();
@@ -1455,6 +1631,7 @@ async function init() {
   bindEventsPanel();
   bindData();
   bindBookingAdmin();
+  bindOrdersAdmin();
   bindThemes();
   bindTabs();
   updateControlsText();

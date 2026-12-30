@@ -11,7 +11,7 @@ import { formatPrice } from '../core/price.js';
 import { loadMenu, sortedCategories, itemById, itemsIn } from '../modules/menu.js';
 import { addToTicket, qtyOf, ticketCount, totalCny } from '../modules/ticket.js';
 import { seats, peopleCount, waitMinutes, queue } from '../modules/now.js';
-import { addBooking, getBookings, todayISO } from '../modules/booking.js';
+import { addBooking, getBookings, removeBooking, todayISO } from '../modules/booking.js';
 import {
   currentRole,
   ROLE_TTL_MS,
@@ -112,7 +112,8 @@ const el = {
   bookName: $('[data-slot="book-name"]'),
   bookError: $('[data-slot="book-error"]'),
   bookCancel: $('[data-slot="book-cancel"]'),
-  bookNote: $('[data-slot="book-note"]')
+  bookNote: $('[data-slot="book-note"]'),
+  ownerBookings: $('[data-slot="owner-bookings"]')
 };
 
 const nameIn = (obj, lang) => (typeof obj === 'string' ? obj : (obj && (obj[lang] || obj.zh)) || '');
@@ -384,13 +385,18 @@ function renderNow() {
     .join('');
 
   if (el.bookNote) {
-    const todays = getBookings().filter((b) => b.date === todayISO(now));
-    if (todays.length) {
+    const today = todayISO(now);
+    const bks = getBookings();
+    if (bks.length) {
       el.bookNote.hidden = false;
       el.bookNote.textContent = t('seat.bookList', {
-        list: todays
-          .map((b) => `${String(Number(b.seatId.slice(1))).padStart(2, '0')} ${b.from}–${b.to}`)
-          .join(lang === 'zh' ? '，' : ', ')
+        list: bks
+          .map((b) => {
+            const d = b.date === today ? t('seat.today', null, lang) : b.date.slice(5).replace('-', '/');
+            const no = String(Number(b.seatId.slice(1))).padStart(2, '0');
+            return `${d} ${no}${lang === 'zh' ? ' 号' : ''} ${b.from}–${b.to}`;
+          })
+          .join(lang === 'zh' ? '；' : '; ')
       }, lang);
     } else {
       el.bookNote.hidden = true;
@@ -792,6 +798,25 @@ function renderOwnerPanel(role) {
       <button class="people-btn" type="button" data-people-step="1" aria-label="＋">＋</button>`;
   }
 
+  // 座位预约列表（顾客端预约实时同步）
+  if (el.ownerBookings) {
+    const bks = getBookings();
+    if (!bks.length) {
+      el.ownerBookings.innerHTML = `<p class="owner-hint">${esc(t('manage.bookingsNone', null, lang))}</p>`;
+    } else {
+      el.ownerBookings.innerHTML = `<ul class="owner-bk-list">${bks
+        .map(
+          (b) =>
+            `<li class="owner-bk"><span>${b.date.slice(5).replace('-', '/')} · ${String(Number(b.seatId.slice(1))).padStart(2, '0')} 号 · ${esc(
+              b.from
+            )}–${esc(b.to)}${b.name ? ` · ${esc(b.name)}` : ''}</span><button class="btn btn-ghost btn-small owner-item-btn" type="button" data-owner-bk-del="${esc(
+              b.id
+            )}">${esc(t('manage.delete', null, lang))}</button></li>`
+        )
+        .join('')}</ul>`;
+    }
+  }
+
   // 会话提示
   if (el.ownerSession) {
     const end = roleExpiresAt() || new Date(now.getTime() + ROLE_TTL_MS);
@@ -937,19 +962,37 @@ function closeDialog(d) {
 }
 
 /* ---------- 座位时间预约 ---------- */
+const dayHoursOf = (d) => (d.getDay() === 0 ? hours.sunday : { open: hours.open, close: hours.close });
 const pad2n = (n) => String(n).padStart(2, '0');
 
-function openBookDialog() {
+let bookSeatId = 's1';
+
+function renderSeatPicker(selected) {
+  if (!el.bookSeat) return;
+  const lang = getLang();
+  bookSeatId = selected;
+  const list = seats(clock.now());
+  el.bookSeat.innerHTML = list
+    .map(
+      (s) =>
+        `<button type="button" class="seat-pick${s.id === selected ? ' is-on' : ''}" role="radio" aria-checked="${
+          s.id === selected
+        }" data-seat-pick="${s.id}" data-state="${esc(s.code)}"><span class="sp-no">${String(s.no).padStart(2, '0')}</span><span class="sp-state">${esc(
+          t(`seat.${s.code}`, null, lang)
+        )}</span></button>`
+    )
+    .join('');
+}
+
+function openBookDialog(preselect) {
   if (!el.bookDialog) return;
   const now = clock.now();
   const lang = getLang();
   const list = seats(now);
-  if (el.bookSeat) {
-    el.bookSeat.innerHTML = list
-      .map((s) => `<option value="${s.id}">${String(s.no).padStart(2, '0')} · ${esc(t(`seat.${s.code}`, null, lang))}</option>`)
-      .join('');
-  }
-  const dh = clock.hoursOfDay(now);
+  const firstFree = list.find((s) => s.code === 'free');
+  const chosen = preselect && list.some((s) => s.id === preselect) ? preselect : firstFree ? firstFree.id : 's1';
+  renderSeatPicker(chosen);
+  const dh = dayHoursOf(now);
   const openM = clock.toMinutes(dh.open);
   const closeM = clock.toMinutes(dh.close);
   let day = todayISO(now);
@@ -958,7 +1001,7 @@ function openBookDialog() {
   if (slot + 60 > closeM) {
     const tm = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 10, 0, 0);
     day = todayISO(tm);
-    slot = clock.toMinutes(clock.hoursOfDay(tm).open);
+    slot = clock.toMinutes(dayHoursOf(tm).open);
   }
   if (el.bookDate) {
     el.bookDate.value = day;
@@ -971,13 +1014,27 @@ function openBookDialog() {
 }
 
 function bindBook() {
-  if (el.bookOpen) el.bookOpen.addEventListener('click', openBookDialog);
+  if (el.bookOpen) el.bookOpen.addEventListener('click', () => openBookDialog());
+  // 点座位卡直接打开预约弹窗并选中该座位
+  if (el.seats) {
+    el.seats.addEventListener('click', (e) => {
+      const li = e.target.closest('.seat');
+      if (li && li.dataset.seat) openBookDialog(li.dataset.seat);
+    });
+  }
+  if (el.bookSeat) {
+    el.bookSeat.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-seat-pick]');
+      if (!btn) return;
+      renderSeatPicker(btn.dataset.seatPick);
+    });
+  }
   if (el.bookCancel) el.bookCancel.addEventListener('click', () => closeDialog(el.bookDialog));
   if (el.bookForm) {
     el.bookForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const res = addBooking({
-        seatId: el.bookSeat ? el.bookSeat.value : '',
+        seatId: bookSeatId || '',
         date: el.bookDate ? el.bookDate.value : '',
         from: el.bookTime ? el.bookTime.value : '',
         minutes: el.bookLen ? Number(el.bookLen.value) : 60,
@@ -1044,6 +1101,14 @@ function bindOwner() {
       renderNow();
       renderLens();
       renderOwnerPanel(currentRole());
+      return;
+    }
+
+    const bkDel = e.target.closest('[data-owner-bk-del]');
+    if (bkDel) {
+      removeBooking(bkDel.dataset.ownerBkDel);
+      renderNow();
+      renderLens();
       return;
     }
 
@@ -1232,10 +1297,11 @@ async function init() {
       refreshEvents().then(() => renderEvents());
       return;
     }
-    if (e.key === 'cafe.v1.ownerSeats' || e.key === 'cafe.v1.ownerPeople' || e.key === 'cafe.v1.ownerQueue') {
+    if (e.key === 'cafe.v1.ownerSeats' || e.key === 'cafe.v1.ownerPeople' || e.key === 'cafe.v1.ownerQueue' || e.key === 'cafe.v1.seatBookings') {
       renderNow();
       renderLens();
     }
+    if (e.key === 'cafe.v1.orders') renderLens();
   });
 
   try {

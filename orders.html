@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5eee0" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <title>我的订单 · CAFFÈ</title>
+    <meta name="description" content="我的订单：实时查看制作进度与店主备注。" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/atmosphere.css" />
+    <link rel="stylesheet" href="styles/ticket.css" />
+    <link rel="stylesheet" href="styles/order.css" />
+    <link rel="stylesheet" href="styles/typography.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">CAFFÈ</a>
+        <nav class="nav">
+          <a href="index.html#menu" data-i18n="nav.menu">菜单</a>
+          <a href="index.html#now" data-i18n="nav.now">此刻的店</a>
+          <a href="index.html#story" data-i18n="nav.story">故事</a>
+          <a href="index.html#visit" data-i18n="nav.visit">到店</a>
+          <a href="orders.html" aria-current="page" data-i18n="orders.mine">我的订单</a>
+        </nav>
+        <div class="lang" role="group" data-i18n-attr="aria-label:a11y.language">
+          <button class="lang-btn" type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          <button class="lang-btn" type="button" data-set-lang="it" aria-pressed="false">IT</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ticket-page">
+      <section class="ticket-card" aria-labelledby="orders-title">
+        <header class="ticket-card-head">
+          <h1 id="orders-title" data-i18n="orders.title">我的订单</h1>
+          <p class="ticket-hint" data-i18n="orders.hint">实时更新：店主改了制作进度或备注，这里马上能看到。</p>
+        </header>
+        <div class="ticket-empty" data-slot="empty" hidden>
+          <p data-i18n="orders.empty">还没有订单。去菜单挑一杯吧。</p>
+          <a class="btn btn-primary btn-small" href="index.html#menu" data-i18n="menu.title">菜单</a>
+        </div>
+        <div class="order-list" data-slot="list"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footer.rights">© 2026 · 仅是一间虚构的店</p>
+      <p data-i18n="footer.privacy">记录只保存在你的浏览器里</p>
+    </footer>
+
+    <script type="module" src="src/ui/orders.js"></script>
+  </body>
+</html>

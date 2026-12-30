@@ -5,6 +5,7 @@
 
 import clock from '../core/clock.js';
 import store, { KEYS } from '../core/store.js';
+import hours from '../../config/hours.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -56,7 +57,7 @@ export function addBooking({ seatId, date, from, minutes = 60, name = '' }) {
 
   const day = new Date(`${dayISO}T00:00:00`);
   if (Number.isNaN(day.getTime())) return { ok: false, reason: 'invalid' };
-  const dh = clock.hoursOfDay(day);
+  const dh = day.getDay() === 0 ? hours.sunday : { open: hours.open, close: hours.close };
   const openM = clock.toMinutes(dh.open);
   const closeM = clock.toMinutes(dh.close);
   if (fromM < openM || toM > closeM) return { ok: false, reason: 'invalid' };

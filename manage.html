@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="styles/app.css" />
     <link rel="stylesheet" href="styles/sections.css" />
     <link rel="stylesheet" href="styles/atmosphere.css" />
+    <link rel="stylesheet" href="styles/order.css" />
     <link rel="stylesheet" href="styles/manage.css" />
   </head>
   <body class="manage-body">
@@ -50,6 +51,7 @@
           <a class="manage-tab" href="#menu" data-tab="menu" data-i18n="manage.tabsMenu">商品</a>
           <a class="manage-tab" href="#seats" data-tab="seats" data-i18n="manage.tabsSeats">座位与人数</a>
           <a class="manage-tab" href="#events" data-tab="events" data-i18n="manage.tabsEvents">活动</a>
+          <a class="manage-tab" href="#orders" data-tab="orders" data-i18n="manage.tabsOrders">订单</a>
           <a class="manage-tab" href="#data" data-tab="data" data-i18n="manage.tabsData">数据</a>
           <a class="manage-tab" href="#themes" data-tab="themes" data-i18n="manage.tabsThemes">主题</a>
         </nav>
@@ -233,6 +235,11 @@
           </div>
 
           <div class="data-block">
+            <h2 class="manage-subtitle" data-i18n="manage.ordersTitle">提交订单</h2>
+            <div class="data-table-wrap" data-slot="data-orders"></div>
+          </div>
+
+          <div class="data-block">
             <h2 class="manage-subtitle" data-i18n="manage.menuNowTitle">菜单现状（当前）</h2>
             <div class="data-table-wrap" data-slot="data-menu"></div>
           </div>
@@ -252,6 +259,17 @@
               </label>
             </div>
           </div>
+        </section>
+
+        <!-- 提交订单 -->
+        <section class="manage-panel panel" id="orders" data-panel="orders" aria-labelledby="manage-orders-title">
+          <header class="manage-head">
+            <div>
+              <h1 class="manage-h1" id="manage-orders-title" data-i18n="manage.ordersTitle">提交订单</h1>
+              <p class="manage-hint" data-i18n="manage.ordersHint">顾客在收银台提交的订单：可标记完成或删除；只保存在这台设备上。</p>
+            </div>
+          </header>
+          <div class="data-table-wrap" data-slot="orders-admin"></div>
         </section>
 
         <!-- 主题与背景 -->

@@ -94,7 +94,10 @@
     "bookInvalid": "时间不在营业时间内。",
     "bookPast": "这个时间已经过去了，选晚一点的吧。",
     "bookDone": "预约好了，到点报座位号就行。",
-    "bookList": "今日预约：{list}"
+    "bookList": "我的预约：{list}",
+    "today": "今天",
+    "bookSeatPick": "选一个座位（点一下选中）",
+    "clickSeat": "点座位卡也可以直接预约"
   },
   "queue": {
     "title": "制作队列",
@@ -121,7 +124,13 @@
     "addOne": "加一份",
     "subOne": "减一份",
     "remove": "移除",
-    "lastNote": "上次备注：{note}"
+    "lastNote": "上次备注：{note}",
+    "submit": "提交订单",
+    "doneTitle": "订单已提交",
+    "doneNote": "单号 {no} · 到吧台报这个号就行。",
+    "again": "继续点单",
+    "emptyErr": "小票还是空的，先挑点东西吧。",
+    "itemsLine": "{n} 件"
   },
   "event": {
     "title": "活动",
@@ -410,6 +419,60 @@
     "tableRows": "共 {n} 行",
     "menuPreviewTitle": "菜单预览",
     "menuPreviewTagline": "咖啡是一段停顿，不是一场赶路。",
-    "menuPreviewFoot": "价格单位随页面语言变化 · 数据来自本机菜单"
+    "menuPreviewFoot": "价格单位随页面语言变化 · 数据来自本机菜单",
+    "tabsOrders": "待办与订单",
+    "ordersTitle": "待完成事项与订单",
+    "ordersHint": "已支付的订单会出现在这里：推进状态（待制作 → 制作中 → 待取 → 已完成）、追加备注（顾客端实时可见）。",
+    "ordersNone": "还没有提交的订单。",
+    "orderPending": "待制作",
+    "orderDone": "已完成",
+    "markDone": "标记完成",
+    "orderTime": "提交时间",
+    "orderUnpaid": "未支付",
+    "orderMaking": "制作中",
+    "orderReady": "待取",
+    "orderTodoTitle": "待完成事项",
+    "orderTodoNone": "现在没有待完成的订单。",
+    "orderAllTitle": "全部订单",
+    "orderStart": "开始制作",
+    "orderReadyBtn": "做好了 · 待取",
+    "orderFinish": "完成出杯",
+    "orderNoteLabel": "备注（顾客可见）",
+    "saveNote": "保存备注"
+  },
+  "orders": {
+    "mine": "我的订单",
+    "title": "我的订单",
+    "hint": "实时更新：店主改了制作进度或备注，这里马上能看到。",
+    "empty": "还没有订单。去菜单挑一杯吧。",
+    "live": "实时更新",
+    "statusUnpaid": "未支付",
+    "statusPending": "待制作",
+    "statusMaking": "制作中",
+    "statusReady": "待取",
+    "statusDone": "已完成",
+    "ownerNote": "店主备注",
+    "goPay": "去支付",
+    "itemsLine": "共 {n} 件",
+    "placedAt": "下单时间 {time}"
+  },
+  "pay": {
+    "title": "支付订单",
+    "hint": "演示用支付：只在本地模拟，不会真的扣款。",
+    "orderNo": "单号 {no}",
+    "total": "应付金额",
+    "method": "支付方式",
+    "wechat": "微信支付",
+    "alipay": "支付宝",
+    "card": "银行卡",
+    "pay": "确认支付 {amount}",
+    "paying": "支付中…",
+    "success": "支付成功",
+    "successNote": "单号 {no} 已支付，店主那边已经看到这笔待办。",
+    "viewProgress": "查看制作进度",
+    "alreadyPaid": "这笔订单已经支付过了。",
+    "notFound": "找不到这笔订单（可能已删除，或在另一台设备上提交）。",
+    "backMenu": "返回菜单",
+    "backHome": "返回首页"
   }
 }

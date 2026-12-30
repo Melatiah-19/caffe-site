@@ -5,6 +5,7 @@ import { initAtmosphere } from '../core/atmosphere.js';
 import { initTypeface } from '../core/typeface.js';
 import { formatPrice } from '../core/price.js';
 import { loadMenu } from '../modules/menu.js';
+import { addOrder } from '../modules/orders.js';
 import {
   ticketLines,
   totalCny,
@@ -33,8 +34,12 @@ const el = {
   total: $('[data-slot="total"]'),
   clear: $('[data-slot="clear"]'),
   error: $('[data-slot="error"]'),
-  count: $('[data-slot="ticket-count"]')
+  count: $('[data-slot="ticket-count"]'),
+  submit: $('[data-slot="submit"]'),
+  done: $('[data-slot="done"]')
 };
+
+let doneOrder = null;
 
 function updateBadge() {
   if (!el.count) return;
@@ -81,10 +86,34 @@ function render() {
   const lines = ticketLines(ui.menu);
   updateBadge();
   const empty = lines.length === 0;
-  el.empty.hidden = !empty;
-  el.foot.hidden = empty;
-  el.lines.innerHTML = lines.map((l) => lineHtml(l, lang)).join('');
+  const doneOpen = !!doneOrder;
+  el.empty.hidden = !empty || doneOpen;
+  el.foot.hidden = empty || doneOpen;
+  if (doneOpen) el.lines.innerHTML = '';
+  else el.lines.innerHTML = lines.map((l) => lineHtml(l, lang)).join('');
   el.total.textContent = formatPrice(totalCny(ui.menu), lang);
+}
+
+function renderDone(order) {
+  if (!el.done || !ui.menu) return;
+  const lang = getLang();
+  const rows = (order.items || [])
+    .map((it) => {
+      const item = ui.menu.items.find((x) => x.id === it.id);
+      const name = item ? nameIn(item.name, lang) : it.id;
+      const note = it.note ? `（${esc(it.note)}）` : '';
+      return `<li><span>${esc(name)} ×${it.qty}${note}</span><span>${esc(formatPrice(it.price * it.qty, lang))}</span></li>`;
+    })
+    .join('');
+  el.done.hidden = false;
+  el.done.innerHTML = `<div class="done-mark" aria-hidden="true">✓</div>
+    <h2 class="done-title">${esc(t('ticket.doneTitle', null, lang))}</h2>
+    <p class="done-note">${esc(t('ticket.doneNote', { no: order.no }, lang))}</p>
+    <ul class="done-lines">${rows}</ul>
+    <div class="done-foot">
+      <strong>${esc(formatPrice(order.totalCny, lang))}</strong>
+      <button class="btn btn-primary btn-small" type="button" data-slot="again">${esc(t('ticket.again', null, lang))}</button>
+    </div>`;
 }
 
 function syncLangButtons() {
@@ -98,6 +127,7 @@ function bind() {
   document.addEventListener('cafe:langchange', () => {
     syncLangButtons();
     render();
+    if (doneOrder) renderDone(doneOrder);
   });
 
   el.lines.addEventListener('click', (e) => {
@@ -132,6 +162,44 @@ function bind() {
       render();
     }
   });
+
+  // 提交订单：生成订单号存本地，清空小票，显示确认面板
+  if (el.submit) {
+    el.submit.addEventListener('click', () => {
+      if (!ui.menu) return;
+      const lines = ticketLines(ui.menu);
+      if (!lines.length) {
+        if (el.error) {
+          el.error.hidden = false;
+          el.error.textContent = t('ticket.emptyErr');
+          setTimeout(() => {
+            if (el.error) el.error.hidden = true;
+          }, 2600);
+        }
+        return;
+      }
+      if (el.error) el.error.hidden = true;
+      const order = addOrder({
+        items: lines.map((l) => ({ id: l.item.id, qty: l.qty, note: l.note || '', price: l.item.price })),
+        totalCny: totalCny(ui.menu),
+        lang: getLang()
+      });
+      clearTicket();
+      render();
+      // 每次提交都跳到支付页
+      location.href = `pay.html?id=${encodeURIComponent(order.id)}`;
+    });
+  }
+
+  if (el.done) {
+    el.done.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-slot="again"]')) return;
+      doneOrder = null;
+      el.done.hidden = true;
+      el.done.innerHTML = '';
+      render();
+    });
+  }
 }
 
 async function init() {

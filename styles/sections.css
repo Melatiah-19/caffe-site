@@ -1356,7 +1356,8 @@
   grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
 }
 
-.owner-block-people {
+.owner-block-people,
+.owner-block-bookings {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -1565,4 +1566,89 @@ body.is-editing .brand-menu [data-i18n] {
   margin-top: 6px;
   font-size: 10.5px;
   color: var(--c-ink-soft);
+}
+
+/* ---------- 预约弹窗：可视化选座 ---------- */
+.seat-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 4px;
+}
+
+.seat-pick {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 8px 4px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.seat-pick:hover {
+  border-color: var(--c-accent);
+  transform: translateY(-1px);
+}
+
+.seat-pick .sp-no {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.seat-pick .sp-state {
+  font-size: 10px;
+  color: var(--c-ink-soft);
+}
+
+.seat-pick[data-state="taken"] .sp-state { color: var(--c-brick); }
+.seat-pick[data-state="soon"] .sp-state { color: var(--c-amber); }
+.seat-pick[data-state="free"] .sp-state { color: var(--c-olive); }
+.seat-pick[data-state="reserved"] .sp-state { color: var(--c-slate, #5d6b7a); }
+
+.seat-pick.is-on {
+  border-color: var(--c-accent);
+  background: var(--c-accent-soft);
+  box-shadow: 0 0 0 2px rgba(168, 71, 42, 0.15);
+}
+
+/* 店主面板：座位预约列表 */
+.owner-bookings {
+  margin-top: 4px;
+}
+
+.owner-bk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.owner-bk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-sm);
+  background: var(--c-surface);
+  font-size: var(--fs-xs);
+}
+
+.owner-bk > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat {
+  cursor: pointer;
 }

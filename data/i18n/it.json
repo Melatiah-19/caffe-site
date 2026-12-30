@@ -94,7 +94,10 @@
     "bookInvalid": "Orario fuori dall'apertura.",
     "bookPast": "Quell'orario è già passato: scegline uno più tardi.",
     "bookDone": "Prenotato: all'arrivo basta il numero del posto.",
-    "bookList": "Prenotazioni di oggi: {list}"
+    "bookList": "Le mie prenotazioni: {list}",
+    "today": "Oggi",
+    "bookSeatPick": "Scegli un posto (tocca per selezionare)",
+    "clickSeat": "Tocca la scheda del posto per prenotarlo"
   },
   "queue": {
     "title": "Al bancone",
@@ -121,7 +124,13 @@
     "addOne": "Aggiungi una",
     "subOne": "Togli una",
     "remove": "Rimuovi",
-    "lastNote": "Ultima nota: {note}"
+    "lastNote": "Ultima nota: {note}",
+    "submit": "Invia ordine",
+    "doneTitle": "Ordine inviato",
+    "doneNote": "Scontrino {no}: basta questo numero al banco.",
+    "again": "Ordina ancora",
+    "emptyErr": "Lo scontrino è vuoto: scegli qualcosa.",
+    "itemsLine": "{n} voci"
   },
   "event": {
     "title": "Cosa succede",
@@ -410,6 +419,60 @@
     "tableRows": "{n} righe",
     "menuPreviewTitle": "Anteprima menù",
     "menuPreviewTagline": "Il caffè è una pausa, non una corsa.",
-    "menuPreviewFoot": "Prezzi secondo la lingua · dati dal menù locale"
+    "menuPreviewFoot": "Prezzi secondo la lingua · dati dal menù locale",
+    "tabsOrders": "Da fare e ordini",
+    "ordersTitle": "Da fare e ordini",
+    "ordersHint": "Gli ordini pagati compaiono qui: fai avanzare lo stato (In coda → In preparazione → Pronto → Completato) e aggiungi note (visibili subito al cliente).",
+    "ordersNone": "Nessun ordine inviato.",
+    "orderPending": "In coda",
+    "orderDone": "Completato",
+    "markDone": "Segna completato",
+    "orderTime": "Inviato",
+    "orderUnpaid": "Non pagato",
+    "orderMaking": "In preparazione",
+    "orderReady": "Pronto",
+    "orderTodoTitle": "Cose da fare",
+    "orderTodoNone": "Niente in attesa.",
+    "orderAllTitle": "Tutti gli ordini",
+    "orderStart": "Inizia preparazione",
+    "orderReadyBtn": "Pronto per il ritiro",
+    "orderFinish": "Consegnato",
+    "orderNoteLabel": "Nota (visibile al cliente)",
+    "saveNote": "Salva nota"
+  },
+  "orders": {
+    "mine": "I miei ordini",
+    "title": "I miei ordini",
+    "hint": "In tempo reale: quando il titolare aggiorna lo stato o aggiunge una nota, la vedi subito.",
+    "empty": "Nessun ordine: scegli qualcosa dal menù.",
+    "live": "In tempo reale",
+    "statusUnpaid": "Non pagato",
+    "statusPending": "In coda",
+    "statusMaking": "In preparazione",
+    "statusReady": "Pronto",
+    "statusDone": "Completato",
+    "ownerNote": "Nota dal banco",
+    "goPay": "Paga ora",
+    "itemsLine": "{n} voci",
+    "placedAt": "Ordinato {time}"
+  },
+  "pay": {
+    "title": "Paga l'ordine",
+    "hint": "Pagamento demo: simulato in locale, nessun addebito reale.",
+    "orderNo": "Ordine {no}",
+    "total": "Totale da pagare",
+    "method": "Metodo di pagamento",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "card": "Carta",
+    "pay": "Paga {amount}",
+    "paying": "Pagamento…",
+    "success": "Pagamento completato",
+    "successNote": "Ordine {no} pagato: il titolare lo vede già in coda.",
+    "viewProgress": "Segui la preparazione",
+    "alreadyPaid": "Questo ordine è già pagato.",
+    "notFound": "Ordine non trovato: forse eliminato o inviato da un altro dispositivo.",
+    "backMenu": "Torna al menù",
+    "backHome": "Home"
   }
 }

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5eee0" />
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+    <title>支付订单 · CAFFÈ</title>
+    <meta name="description" content="支付订单：订单摘要、金额与支付方式。" />
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/atmosphere.css" />
+    <link rel="stylesheet" href="styles/ticket.css" />
+    <link rel="stylesheet" href="styles/order.css" />
+    <link rel="stylesheet" href="styles/typography.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="index.html">CAFFÈ</a>
+        <nav class="nav">
+          <a href="index.html#menu" data-i18n="nav.menu">菜单</a>
+          <a href="index.html#now" data-i18n="nav.now">此刻的店</a>
+          <a href="index.html#story" data-i18n="nav.story">故事</a>
+          <a href="index.html#visit" data-i18n="nav.visit">到店</a>
+          <a href="orders.html" data-i18n="orders.mine">我的订单</a>
+        </nav>
+        <div class="lang" role="group" data-i18n-attr="aria-label:a11y.language">
+          <button class="lang-btn" type="button" data-set-lang="zh" aria-pressed="true">中文</button>
+          <button class="lang-btn" type="button" data-set-lang="en" aria-pressed="false">EN</button>
+          <button class="lang-btn" type="button" data-set-lang="it" aria-pressed="false">IT</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="ticket-page">
+      <section class="ticket-card" aria-labelledby="pay-title">
+        <p class="menu-state menu-state--error" data-slot="error" role="alert" hidden></p>
+
+        <div class="order-missing" data-slot="missing" hidden>
+          <p data-i18n="pay.notFound">找不到这笔订单（可能已删除，或在另一台设备上提交）。</p>
+          <div class="pay-actions">
+            <a class="btn btn-ghost btn-small" href="index.html#menu" data-i18n="pay.backMenu">返回菜单</a>
+            <a class="btn btn-primary btn-small" href="orders.html" data-i18n="orders.mine">我的订单</a>
+          </div>
+        </div>
+
+        <div data-slot="pay" hidden>
+          <header class="ticket-card-head">
+            <h1 id="pay-title" data-i18n="pay.title">支付订单</h1>
+            <p class="ticket-hint" data-i18n="pay.hint">演示用支付：只在本地模拟，不会真的扣款。</p>
+          </header>
+          <p class="pay-meta" data-slot="pay-meta"></p>
+          <ul class="done-lines pay-lines" data-slot="pay-lines"></ul>
+          <div class="pay-total">
+            <span data-i18n="pay.total">应付金额</span>
+            <strong data-slot="pay-total">¥0</strong>
+          </div>
+          <fieldset class="pay-methods">
+            <legend data-i18n="pay.method">支付方式</legend>
+            <label class="pay-method"><input type="radio" name="pay-method" value="wechat" checked /><span data-i18n="pay.wechat">微信支付</span></label>
+            <label class="pay-method"><input type="radio" name="pay-method" value="alipay" /><span data-i18n="pay.alipay">支付宝</span></label>
+            <label class="pay-method"><input type="radio" name="pay-method" value="card" /><span data-i18n="pay.card">银行卡</span></label>
+          </fieldset>
+          <div class="pay-actions">
+            <a class="btn btn-ghost btn-small" href="index.html#menu" data-i18n="pay.backMenu">返回菜单</a>
+            <button class="btn btn-primary" type="button" data-slot="pay-btn" data-i18n="pay.pay">确认支付</button>
+          </div>
+        </div>
+
+        <div class="ticket-done" data-slot="paid" hidden></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p data-i18n="footer.rights">© 2026 · 仅是一间虚构的店</p>
+      <p data-i18n="footer.privacy">记录只保存在你的浏览器里</p>
+    </footer>
+
+    <script type="module" src="src/ui/pay.js"></script>
+  </body>
+</html>

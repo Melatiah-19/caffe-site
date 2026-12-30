@@ -25,6 +25,7 @@ export const KEYS = {
   ownerText: 'ownerText',  // 店主改过的页面文字：{ [lang]: { [i18nKey]: txt } }
   ownerThemes: 'ownerThemes',// 店主自定义主题标签：{ added:[...], removed:[...] }
   seatBookings: 'seatBookings', // 座位预约：[{ id, seatId, date, from, to, name, createdAt }]
+  orders: 'orders',        // 收银台提交的订单：[{ id, no, items, totalCny, lang, status, createdAt }]
   snapshot: (name) => `cache.${name}`
 };
 
